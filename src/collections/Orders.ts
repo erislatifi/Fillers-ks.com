@@ -1,6 +1,7 @@
 import type { AccessResult, CollectionConfig, FieldAccess } from 'payload'
 import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
 import { applyCommission, panelOnly } from '../lib/commission'
+import { syncStockWithOrder } from '../lib/stock'
 import { countryOptions } from '../lib/countries'
 
 // Internal fields: a logged-in clinic can read its own orders, but never these.
@@ -54,6 +55,7 @@ export const Orders: CollectionConfig = {
       },
       applyCommission,
     ],
+    afterChange: [syncStockWithOrder],
   },
   fields: [
     {

@@ -458,38 +458,6 @@ export interface Product {
    * Hiqe tikun për ta fshehur pa e fshirë.
    */
   visible?: boolean | null;
-  name: string;
-  /**
-   * Pjesa e lidhjes, p.sh. juvederm-voluma. Vetëm shkronja të vogla, numra dhe viza — pa hapësira.
-   */
-  slug: string;
-  brand: number | Brand;
-  category: number | Category;
-  /**
-   * P.sh. 1 ml, 2 × 1.1 ml, 50 gjilpëra.
-   */
-  size?: string | null;
-  /**
-   * Lëre 0 nëse produkti shitet vetëm me ofertë.
-   */
-  price?: number | null;
-  /**
-   * Për zbritje: shfaqet i vizatuar mbi çmimin e ri. Bosh = pa zbritje.
-   */
-  compareAtPrice?: number | null;
-  /**
-   * Kodi i brendshëm ose i prodhuesit.
-   */
-  sku?: string | null;
-  stockStatus?: ('in_stock' | 'low_stock' | 'out_of_stock' | 'preorder') | null;
-  /**
-   * Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).
-   */
-  description: string;
-  /**
-   * Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.
-   */
-  images?: (number | Media)[] | null;
   /**
    * Bosh = vlen komisioni standard i agjentit.
    */
@@ -506,6 +474,65 @@ export interface Product {
    * Shfaqet në seksionin “Të rejat” të Ballinës.
    */
   newArrival?: boolean | null;
+  name: string;
+  /**
+   * Pjesa e lidhjes, p.sh. juvederm-voluma. Vetëm shkronja të vogla, numra dhe viza — pa hapësira.
+   */
+  slug: string;
+  brand: number | Brand;
+  category: number | Category;
+  /**
+   * P.sh. 1 ml, 2 × 1.1 ml, 50 gjilpëra.
+   */
+  size?: string | null;
+  /**
+   * Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).
+   */
+  description: string;
+  /**
+   * Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.
+   */
+  images?: (number | Media)[] | null;
+  /**
+   * Lëre 0 nëse produkti shitet vetëm me ofertë.
+   */
+  price?: number | null;
+  /**
+   * Për zbritje: shfaqet i vizatuar mbi çmimin e ri. Bosh = pa zbritje.
+   */
+  compareAtPrice?: number | null;
+  /**
+   * Vetëm për ty — nuk del askund në faqe. Llogarit marzhën.
+   */
+  costPrice?: number | null;
+  /**
+   * Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret.
+   */
+  stockQuantity?: number | null;
+  /**
+   * P.sh. 5 copë ose më pak.
+   */
+  lowStockThreshold?: number | null;
+  /**
+   * Vendoset vetë kur ka sasi; “Me porosi” mbetet siç e zgjedh.
+   */
+  stockStatus?: ('in_stock' | 'low_stock' | 'out_of_stock' | 'preorder') | null;
+  /**
+   * Kodi i brendshëm ose i prodhuesit.
+   */
+  sku?: string | null;
+  /**
+   * Numri nën barkodin e kutisë.
+   */
+  barcode?: string | null;
+  /**
+   * Numri i serisë që po shitet tani (i brendshëm).
+   */
+  lotNumber?: string | null;
+  /**
+   * Skadenca e LOT-it aktual (e brendshme).
+   */
+  expiryDate?: string | null;
   /**
    * Si duket kjo faqe në Google. Lëre bosh — faqja i krijon vetë nga emri dhe përshkrimi. P.sh. “Juvederm Voluma 2×1ml — filler për volum, çmimi në Kosovë”.
    */
@@ -1261,21 +1288,27 @@ export interface SubscribersSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   visible?: T;
+  commissionRate?: T;
+  quoteOnly?: T;
+  bestSeller?: T;
+  newArrival?: T;
   name?: T;
   slug?: T;
   brand?: T;
   category?: T;
   size?: T;
-  price?: T;
-  compareAtPrice?: T;
-  sku?: T;
-  stockStatus?: T;
   description?: T;
   images?: T;
-  commissionRate?: T;
-  quoteOnly?: T;
-  bestSeller?: T;
-  newArrival?: T;
+  price?: T;
+  compareAtPrice?: T;
+  costPrice?: T;
+  stockQuantity?: T;
+  lowStockThreshold?: T;
+  stockStatus?: T;
+  sku?: T;
+  barcode?: T;
+  lotNumber?: T;
+  expiryDate?: T;
   seo?:
     | T
     | {

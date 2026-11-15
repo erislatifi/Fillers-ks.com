@@ -1,7 +1,12 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { CollectionConfig, FieldAccess, Where } from 'payload'
 import { hiddenForAgents, isAdminUser, isStaffUser, publicReadAdminWrite } from '../access/isAdmin'
 import { panelOnly } from '../lib/commission'
 import { seoField } from '../fields/seo'
+import { statusForQuantity } from '../lib/productHealth'
+
+// Internal product data: purchase price only for admins; LOT/expiry for staff (admins + editors).
+const adminOnly: FieldAccess = ({ req }) => isAdminUser(req)
+const staffOnly: FieldAccess = ({ req }) => isStaffUser(req)
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -10,10 +15,24 @@ export const Products: CollectionConfig = {
     useAsTitle: 'name',
     group: 'Katalogu',
     hidden: hiddenForAgents,
-    defaultColumns: ['name', 'brand', 'price', 'stockStatus', 'visible', 'bestSeller'],
+    defaultColumns: ['thumb', 'name', 'brand', 'price', 'stockStatus', 'seoScore', 'visible'],
     description: 'Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim.',
   },
   versions: { maxPerDoc: 10 },
+  hooks: {
+    // With a tracked quantity the status follows it (0 → Pa stok, ≤ kufiri → Pak në stok).
+    // "Me porosi" is a manual choice and is never overwritten.
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const qty = data.stockQuantity !== undefined ? data.stockQuantity : originalDoc?.stockQuantity
+        const status = data.stockStatus ?? originalDoc?.stockStatus
+        if (typeof qty === 'number' && status !== 'preorder') {
+          data.stockStatus = statusForQuantity(qty, data.lowStockThreshold ?? originalDoc?.lowStockThreshold)
+        }
+        return data
+      },
+    ],
+  },
   access: {
     ...publicReadAdminWrite,
     // Hidden products stay out of the public REST API; staff still see them.
@@ -36,83 +55,10 @@ export const Products: CollectionConfig = {
       label: 'I dukshëm në faqe',
       admin: { position: 'sidebar', description: 'Hiqe tikun për ta fshehur pa e fshirë.' },
     },
-    { name: 'name', type: 'text', required: true, label: 'Emri i produktit' },
     {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      label: 'Adresa në lidhje (slug)',
-      admin: {
-        description: 'Pjesa e lidhjes, p.sh. juvederm-voluma. Vetëm shkronja të vogla, numra dhe viza — pa hapësira.',
-      },
-    },
-    {
-      type: 'row',
-      fields: [
-        { name: 'brand', type: 'relationship', relationTo: 'brands', required: true, label: 'Brendi' },
-        { name: 'category', type: 'relationship', relationTo: 'categories', required: true, label: 'Kategoria' },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'size',
-          type: 'text',
-          label: 'Madhësia / doza',
-          admin: { description: 'P.sh. 1 ml, 2 × 1.1 ml, 50 gjilpëra.' },
-        },
-        {
-          name: 'price',
-          type: 'number',
-          defaultValue: 0,
-          label: 'Çmimi (€)',
-          admin: { description: 'Lëre 0 nëse produkti shitet vetëm me ofertë.' },
-        },
-        {
-          name: 'compareAtPrice',
-          type: 'number',
-          min: 0,
-          label: 'Çmimi i vjetër (€)',
-          admin: { description: 'Për zbritje: shfaqet i vizatuar mbi çmimin e ri. Bosh = pa zbritje.' },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        { name: 'sku', type: 'text', label: 'Kodi (SKU)', admin: { description: 'Kodi i brendshëm ose i prodhuesit.' } },
-        {
-          name: 'stockStatus',
-          type: 'select',
-          defaultValue: 'in_stock',
-          label: 'Stoku',
-          options: [
-            { label: 'Në stok', value: 'in_stock' },
-            { label: 'Pak në stok', value: 'low_stock' },
-            { label: 'Pa stok', value: 'out_of_stock' },
-            { label: 'Me porosi (vjen së shpejti)', value: 'preorder' },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'description',
-      type: 'textarea',
-      required: true,
-      localized: true,
-      label: 'Përshkrimi',
-      admin: { description: 'Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).' },
-    },
-    {
-      name: 'images',
-      type: 'upload',
-      relationTo: 'media',
-      hasMany: true,
-      label: 'Fotot e produktit',
-      admin: { description: 'Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.' },
+      name: 'readiness',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: './components/admin/ProductAdmin#SeoChecklist' } },
     },
     {
       name: 'commissionRate',
@@ -145,6 +91,170 @@ export const Products: CollectionConfig = {
       label: 'Produkt i ri',
       admin: { position: 'sidebar', description: 'Shfaqet në seksionin “Të rejat” të Ballinës.' },
     },
-    seoField('P.sh. “Juvederm Voluma 2×1ml — filler për volum, çmimi në Kosovë”.'),
+    // Columns for the product list only (they store nothing).
+    {
+      name: 'thumb',
+      type: 'ui',
+      label: 'Foto',
+      admin: { components: { Field: false, Cell: './components/admin/ProductAdmin#ProductThumbCell' } },
+    },
+    {
+      name: 'seoScore',
+      type: 'ui',
+      label: 'SEO',
+      admin: { components: { Field: false, Cell: './components/admin/ProductAdmin#SeoCell' } },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Bazë',
+          fields: [
+            { name: 'name', type: 'text', required: true, label: 'Emri i produktit' },
+            {
+              name: 'slug',
+              type: 'text',
+              required: true,
+              unique: true,
+              index: true,
+              label: 'Adresa në lidhje (slug)',
+              admin: {
+                description: 'Pjesa e lidhjes, p.sh. juvederm-voluma. Vetëm shkronja të vogla, numra dhe viza — pa hapësira.',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'brand', type: 'relationship', relationTo: 'brands', required: true, label: 'Brendi' },
+                { name: 'category', type: 'relationship', relationTo: 'categories', required: true, label: 'Kategoria' },
+                {
+                  name: 'size',
+                  type: 'text',
+                  label: 'Madhësia / doza',
+                  admin: { description: 'P.sh. 1 ml, 2 × 1.1 ml, 50 gjilpëra.' },
+                },
+              ],
+            },
+            {
+              name: 'description',
+              type: 'textarea',
+              required: true,
+              localized: true,
+              label: 'Përshkrimi',
+              admin: { description: 'Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).' },
+            },
+            {
+              name: 'images',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+              label: 'Fotot e produktit',
+              admin: { description: 'Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.' },
+            },
+          ],
+        },
+        {
+          label: 'Çmimi dhe stoku',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'price',
+                  type: 'number',
+                  defaultValue: 0,
+                  label: 'Çmimi (€)',
+                  admin: { description: 'Lëre 0 nëse produkti shitet vetëm me ofertë.' },
+                },
+                {
+                  name: 'compareAtPrice',
+                  type: 'number',
+                  min: 0,
+                  label: 'Çmimi i vjetër (€)',
+                  admin: { description: 'Për zbritje: shfaqet i vizatuar mbi çmimin e ri. Bosh = pa zbritje.' },
+                },
+                {
+                  name: 'costPrice',
+                  type: 'number',
+                  min: 0,
+                  label: 'Çmimi i blerjes (€)',
+                  access: { read: adminOnly, create: adminOnly, update: adminOnly },
+                  admin: { description: 'Vetëm për ty — nuk del askund në faqe. Llogarit marzhën.' },
+                },
+              ],
+            },
+            { name: 'margin', type: 'ui', admin: { components: { Field: './components/admin/ProductAdmin#MarginInfo' } } },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'stockQuantity',
+                  type: 'number',
+                  label: 'Sasia në stok (copë)',
+                  admin: { description: 'Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret.' },
+                },
+                {
+                  name: 'lowStockThreshold',
+                  type: 'number',
+                  min: 0,
+                  defaultValue: 5,
+                  label: '“Pak në stok” kur mbeten',
+                  admin: { description: 'P.sh. 5 copë ose më pak.' },
+                },
+                {
+                  name: 'stockStatus',
+                  type: 'select',
+                  defaultValue: 'in_stock',
+                  label: 'Statusi i stokut',
+                  admin: {
+                    description: 'Vendoset vetë kur ka sasi; “Me porosi” mbetet siç e zgjedh.',
+                    components: { Cell: './components/admin/ProductAdmin#StockCell' },
+                  },
+                  options: [
+                    { label: 'Në stok', value: 'in_stock' },
+                    { label: 'Pak në stok', value: 'low_stock' },
+                    { label: 'Pa stok', value: 'out_of_stock' },
+                    { label: 'Me porosi (vjen së shpejti)', value: 'preorder' },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'sku', type: 'text', label: 'Kodi (SKU)', admin: { description: 'Kodi i brendshëm ose i prodhuesit.' } },
+                { name: 'barcode', type: 'text', label: 'Barkodi (EAN)', admin: { description: 'Numri nën barkodin e kutisë.' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'lotNumber',
+                  type: 'text',
+                  label: 'LOT aktual',
+                  access: { read: staffOnly },
+                  admin: { description: 'Numri i serisë që po shitet tani (i brendshëm).' },
+                },
+                {
+                  name: 'expiryDate',
+                  type: 'date',
+                  label: 'Skadon më',
+                  access: { read: staffOnly },
+                  admin: {
+                    date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
+                    description: 'Skadenca e LOT-it aktual (e brendshme).',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'SEO (Google)',
+          fields: [seoField('P.sh. “Juvederm Voluma 2×1ml — filler për volum, çmimi në Kosovë”.')],
+        },
+      ],
+    },
   ],
 }

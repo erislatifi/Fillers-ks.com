@@ -1,6 +1,11 @@
 import { OrderPrintButtons as OrderPrintButtons_e7bec9983e50ee9cc6ed0f4179a15ff8 } from '../../../components/admin/OrderPrintButtons'
 import { MapLink as MapLink_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
 import { MapLinkCell as MapLinkCell_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
+import { SeoChecklist as SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { ProductThumbCell as ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { SeoCell as SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { MarginInfo as MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { StockCell as StockCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -43,6 +48,11 @@ export const importMap = {
   "./components/admin/OrderPrintButtons#OrderPrintButtons": OrderPrintButtons_e7bec9983e50ee9cc6ed0f4179a15ff8,
   "./components/admin/MapLink#MapLink": MapLink_90a69178f2700727dad211b20bdde887,
   "./components/admin/MapLink#MapLinkCell": MapLinkCell_90a69178f2700727dad211b20bdde887,
+  "./components/admin/ProductAdmin#SeoChecklist": SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#ProductThumbCell": ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#SeoCell": SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#MarginInfo": MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#StockCell": StockCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
