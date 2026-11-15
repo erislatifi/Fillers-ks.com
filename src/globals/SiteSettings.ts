@@ -246,7 +246,20 @@ export const SiteSettings: GlobalConfig = {
                   type: 'upload',
                   relationTo: 'media',
                   label: 'Logoja',
-                  admin: { description: 'Zëvendëson logon standarde lart dhe poshtë. Më mirë PNG/SVG me sfond transparent.' },
+                  admin: {
+                    description:
+                      'Bosh = gjysmëhëna e Fillers + emri. Nëse ngarkon logo: PNG/SVG me sfond transparent dhe PA hapësirë bosh përreth (përndryshe del e vogël).',
+                  },
+                },
+                {
+                  name: 'favicon',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Ikona në tab-in e browser-it',
+                  admin: {
+                    description:
+                      'Ikona e vogël lart në Chrome (favicon). Foto katrore, p.sh. 512×512 PNG. Bosh = gjysmëhëna e Fillers. Browser-i mund ta tregojë të renë pas disa minutash.',
+                  },
                 },
                 {
                   name: 'englishEnabled',
@@ -258,11 +271,46 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
-              name: 'tagline',
-              type: 'text',
-              localized: true,
-              label: 'Slogani nën logo',
-              admin: { description: 'Standard: "Ndriço me ne!"' },
+              type: 'row',
+              fields: [
+                {
+                  name: 'logoSize',
+                  type: 'select',
+                  defaultValue: 'medium',
+                  label: 'Madhësia e logos',
+                  options: [
+                    { label: 'E vogël', value: 'small' },
+                    { label: 'Mesatare', value: 'medium' },
+                    { label: 'E madhe', value: 'large' },
+                  ],
+                  admin: { description: 'Lart në header dhe poshtë në footer.' },
+                },
+                {
+                  name: 'logoText',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'Shfaq emrin dhe sloganin pranë gjysmëhënës',
+                  admin: { description: 'Vlen kur s’ke ngarkuar logo. Hiqe tikun për vetëm gjysmëhënën.' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'brandName',
+                  type: 'text',
+                  label: 'Emri pranë logos',
+                  admin: { description: 'Standard: "Fillers"' },
+                },
+                {
+                  name: 'tagline',
+                  type: 'text',
+                  localized: true,
+                  label: 'Slogani nën logo',
+                  admin: { description: 'Standard: "Ndriço me ne!"' },
+                },
+              ],
             },
             {
               name: 'topBarNotice',

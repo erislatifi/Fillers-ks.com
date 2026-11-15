@@ -16,6 +16,8 @@ import { Testimonials } from './collections/Testimonials'
 import { Articles } from './collections/Articles'
 import { Promotions } from './collections/Promotions'
 import { Orders } from './collections/Orders'
+import { Visits } from './collections/Visits'
+import { AgentLocations } from './collections/AgentLocations'
 import { Customers } from './collections/Customers'
 import { Pages } from './collections/Pages'
 import { ContactMessages } from './collections/ContactMessages'
@@ -74,6 +76,7 @@ export default buildConfig({
     theme: 'light',
     meta: {
       titleSuffix: ' · Fillers Kosovo',
+      icons: [{ rel: 'icon', type: 'image/png', url: '/brand/icon-32.png' }],
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -102,7 +105,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Orders, Customers, CommissionPayouts, ContactMessages, Subscribers, Products, Brands, Categories, Media, Testimonials, Articles, Promotions, Pages, Users],
+  collections: [Orders, Customers, Visits, AgentLocations, CommissionPayouts, ContactMessages, Subscribers, Products, Brands, Categories, Media, Testimonials, Articles, Promotions, Pages, Users],
   globals: [Homepage, Navigation, SiteTexts, SiteSettings],
   localization: {
     locales: ['sq', 'en'],
