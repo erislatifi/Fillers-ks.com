@@ -4,6 +4,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import { MediaFrame, UploadedImage, mediaUrl, hueFromSlug } from "@/components/media";
 import { getArticleBySlug } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -11,12 +12,17 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
-  const article = await getArticleBySlug(slug, locale as AppLocale);
+  const appLocale = locale as AppLocale;
+  const article = await getArticleBySlug(slug, appLocale);
   if (!article) return {};
-  return {
-    title: article.title,
-    description: article.excerpt,
-  };
+  return pageMetadata({
+    locale: appLocale,
+    path: `/education/${article.slug}`,
+    title: article.seo?.title || article.title,
+    description: article.seo?.description || article.excerpt,
+    image: article.coverImage,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({ params }: Props) {

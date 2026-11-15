@@ -4,8 +4,11 @@ import { RegisterForm } from "@/components/AccountForms";
 import { getCurrentCustomer } from "@/lib/customerSession";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Become a Partner" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/account/register", "register");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

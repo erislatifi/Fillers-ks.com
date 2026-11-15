@@ -4,6 +4,8 @@ import { PageHero } from "@/components/PageHero";
 import { ProductRow } from "@/components/ProductRow";
 import { getCategoryBySlug, getProductsByCategory } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/SeoJsonLd";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -11,12 +13,16 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
-  const category = await getCategoryBySlug(slug, locale as AppLocale);
+  const appLocale = locale as AppLocale;
+  const category = await getCategoryBySlug(slug, appLocale);
   if (!category) return {};
-  return {
-    title: category.name,
-    description: category.description ?? undefined,
-  };
+  const t = await getTranslations({ locale: appLocale, namespace: "seo" });
+  return pageMetadata({
+    locale: appLocale,
+    path: `/category/${category.slug}`,
+    title: category.seo?.title || t("categoryTitle", { name: category.name }),
+    description: category.seo?.description || t("categoryDescription", { name: category.name }),
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {
@@ -30,6 +36,7 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={appLocale} items={[{ name: category.name, path: `/category/${category.slug}` }]} />
       <PageHero
         eyebrow={t("eyebrow")}
         title={category.name}

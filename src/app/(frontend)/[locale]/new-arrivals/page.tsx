@@ -3,8 +3,11 @@ import { PageHero } from "@/components/PageHero";
 import { ProductCard } from "@/components/ProductCard";
 import { getProducts } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "New Arrivals" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/new-arrivals", "newArrivals");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

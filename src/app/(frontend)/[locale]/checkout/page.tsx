@@ -2,8 +2,11 @@ import { CheckoutForm } from "@/components/CheckoutForm";
 import { getSiteSettings } from "@/lib/payload";
 import { getCurrentCustomer, toProfile } from "@/lib/customerSession";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Checkout" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/checkout", "checkout");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

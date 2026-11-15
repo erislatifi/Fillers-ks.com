@@ -10,6 +10,8 @@ import { ArrowRightIcon, ShieldCheckIcon, TruckIcon } from "@/components/icons";
 import { Badge } from "@/components/Badge";
 import { getProductBySlug, getProductsByBrand } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
+import { BreadcrumbJsonLd, ProductJsonLd } from "@/components/SeoJsonLd";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -17,12 +19,20 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
-  const product = await getProductBySlug(slug, locale as AppLocale);
+  const appLocale = locale as AppLocale;
+  const product = await getProductBySlug(slug, appLocale);
   if (!product) return {};
-  return {
-    title: product.name,
-    description: product.description,
-  };
+  const t = await getTranslations({ locale: appLocale, namespace: "seo" });
+  const brandName = typeof product.brand === "object" && product.brand ? product.brand.name : "";
+  const vars = { name: product.name, brand: brandName || "Fillers Kosovo" };
+  return pageMetadata({
+    locale: appLocale,
+    path: `/products/${product.slug}`,
+    title: product.seo?.title || (brandName && !product.name.toLowerCase().includes(brandName.toLowerCase()) ? t("productTitle", vars) : product.name),
+    // Keyword-rich lead sentence, then the product's own text (clipped to ~160 chars).
+    description: product.seo?.description || t("productDescription", { ...vars, details: product.description ?? "" }).trim(),
+    image: product.images?.[0],
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -45,6 +55,14 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
+      <ProductJsonLd locale={appLocale} product={product} />
+      <BreadcrumbJsonLd
+        locale={appLocale}
+        items={[
+          ...(brand ? [{ name: brand.name, path: `/brands/${brand.slug}` }] : []),
+          { name: product.name, path: `/products/${product.slug}` },
+        ]}
+      />
       <section className="bg-paper py-14 sm:py-20">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
           <div className="flex items-center gap-2 text-[13px] text-ink-faint mb-8">

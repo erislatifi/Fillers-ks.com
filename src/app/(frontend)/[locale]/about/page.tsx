@@ -4,8 +4,11 @@ import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { BrandMark } from "@/components/BrandMark";
 import { getHomepage } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "About Us" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/about", "about");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

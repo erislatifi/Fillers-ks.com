@@ -405,6 +405,19 @@ export interface Product {
    * Shfaqet në seksionin “Të rejat” të Ballinës.
    */
   newArrival?: boolean | null;
+  /**
+   * Si duket kjo faqe në Google. Lëre bosh — faqja i krijon vetë nga emri dhe përshkrimi. P.sh. “Juvederm Voluma 2×1ml — filler për volum, çmimi në Kosovë”.
+   */
+  seo?: {
+    /**
+     * Rreth 50–60 shkronja. “| Fillers Kosovo” shtohet vetë në fund.
+     */
+    title?: string | null;
+    /**
+     * Rreth 140–160 shkronja: çka është, për kë, pse te ne.
+     */
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -448,6 +461,19 @@ export interface Brand {
    * Mundësisht PNG me sfond transparent.
    */
   logo?: (number | null) | Media;
+  /**
+   * Si duket kjo faqe në Google. Lëre bosh — faqja i krijon vetë nga emri dhe përshkrimi. P.sh. “Juvederm në Kosovë — distributor zyrtar”.
+   */
+  seo?: {
+    /**
+     * Rreth 50–60 shkronja. “| Fillers Kosovo” shtohet vetë në fund.
+     */
+    title?: string | null;
+    /**
+     * Rreth 140–160 shkronja: çka është, për kë, pse te ne.
+     */
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -473,6 +499,19 @@ export interface Category {
    * Shfaqet te karta e kategorisë në Ballinë.
    */
   icon: 'drop' | 'sparkle' | 'hair' | 'cell' | 'cannula' | 'needle' | 'meso' | 'shield' | 'laser';
+  /**
+   * Si duket kjo faqe në Google. Lëre bosh — faqja i krijon vetë nga emri dhe përshkrimi. P.sh. “Fillera me acid hialuronik në Kosovë”.
+   */
+  seo?: {
+    /**
+     * Rreth 50–60 shkronja. “| Fillers Kosovo” shtohet vetë në fund.
+     */
+    title?: string | null;
+    /**
+     * Rreth 140–160 shkronja: çka është, për kë, pse te ne.
+     */
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -639,6 +678,19 @@ export interface Article {
    */
   readTime?: string | null;
   coverImage?: (number | null) | Media;
+  /**
+   * Si duket kjo faqe në Google. Lëre bosh — faqja i krijon vetë nga emri dhe përshkrimi. Mirë me pas fjalën që njerëzit e kërkojnë në Google.
+   */
+  seo?: {
+    /**
+     * Rreth 50–60 shkronja. “| Fillers Kosovo” shtohet vetë në fund.
+     */
+    title?: string | null;
+    /**
+     * Rreth 140–160 shkronja: çka është, për kë, pse te ne.
+     */
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1101,6 +1153,12 @@ export interface ProductsSelect<T extends boolean = true> {
   quoteOnly?: T;
   bestSeller?: T;
   newArrival?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1120,6 +1178,12 @@ export interface BrandsSelect<T extends boolean = true> {
   distribution?: T;
   category?: T;
   logo?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1133,6 +1197,12 @@ export interface CategoriesSelect<T extends boolean = true> {
   slug?: T;
   description?: T;
   icon?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1214,6 +1284,12 @@ export interface ArticlesSelect<T extends boolean = true> {
   tag?: T;
   readTime?: T;
   coverImage?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1599,6 +1675,25 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  instagram?: {
+    /**
+     * Pa @, p.sh. fillers.kosovo. Lidhja te profili krijohet vetë.
+     */
+    handle?: string | null;
+    /**
+     * Përdoren kur s’ka token, ose kur Instagram-i s’përgjigjet. Foto katrore duken më mirë.
+     */
+    posts?:
+      | {
+          image: number | Media;
+          /**
+           * P.sh. https://www.instagram.com/p/… Bosh = profili.
+           */
+          link?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1789,8 +1884,39 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Me të, ballina shfaq vetë 6 postimet e fundit (rifreskohen çdo orë; tokeni rinovohet vetë çdo muaj). Merret nga Meta for Developers → aplikacioni → Instagram → “Generate token” për llogarinë Business/Creator. Bosh = fotot me dorë te Ballina → Instagram.
+   */
+  instagramAccessToken?: string | null;
+  instagramTokenRefreshedAt?: string | null;
+  /**
+   * Bosh = teksti standard. Fjalët më të rëndësishme (Fillers, Kosovë) në fillim.
+   */
   seoDefaultTitle?: string | null;
+  /**
+   * Rreth 140–160 shkronja. Bosh = teksti standard.
+   */
   seoDefaultDescription?: string | null;
+  /**
+   * Shtohet pas çdo titulli, p.sh. “Juvederm | Fillers Kosovo”. Bosh = Fillers Kosovo.
+   */
+  seoSiteName?: string | null;
+  /**
+   * P.sh. https://shop-fillers-ks.com. Ndërroje kur kalon në domain-in tjetër — Google e merr si adresë zyrtare.
+   */
+  siteUrl?: string | null;
+  /**
+   * Del kur dikush e dërgon lidhjen në WhatsApp/Facebook. Mirë 1200×630 px. Bosh = logoja.
+   */
+  seoImage?: (number | null) | Media;
+  /**
+   * Vetëm vlera brenda content="…" të meta tag-ut që jep Google (metoda “HTML tag”).
+   */
+  googleVerification?: string | null;
+  /**
+   * Opsionale — vlera e msvalidate.01.
+   */
+  bingVerification?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1929,6 +2055,18 @@ export interface HomepageSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  instagram?:
+    | T
+    | {
+        handle?: T;
+        posts?:
+          | T
+          | {
+              image?: T;
+              link?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2036,8 +2174,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  instagramAccessToken?: T;
+  instagramTokenRefreshedAt?: T;
   seoDefaultTitle?: T;
   seoDefaultDescription?: T;
+  seoSiteName?: T;
+  siteUrl?: T;
+  seoImage?: T;
+  googleVerification?: T;
+  bingVerification?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

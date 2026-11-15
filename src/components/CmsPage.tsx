@@ -4,16 +4,22 @@ import { getTranslations } from "next-intl/server";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { PageHero } from "@/components/PageHero";
 import { ChevronDownIcon } from "@/components/icons";
-import { getPageBySlug } from "@/lib/pages";
+import { getPageBySlug, pageHref } from "@/lib/pages";
 import { RenderBlocks } from "@/components/blocks/RenderBlocks";
 import type { AppLocale } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { slug: string; locale: string };
 
 export async function cmsPageMetadata({ slug, locale }: Props): Promise<Metadata> {
   const page = await getPageBySlug(slug, locale as AppLocale);
   if (!page) return {};
-  return { title: page.title, description: page.metaDescription ?? page.intro ?? undefined };
+  return pageMetadata({
+    locale: locale as AppLocale,
+    path: pageHref(slug),
+    title: page.title,
+    description: page.metaDescription || page.intro,
+  });
 }
 
 /** A text page edited in the admin (Përmbajtja → Faqet). 404 when the slug doesn't exist. */

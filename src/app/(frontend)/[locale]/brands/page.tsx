@@ -5,8 +5,11 @@ import { BrandBadge } from "@/components/media";
 import { ArrowRightIcon } from "@/components/icons";
 import { getBrands } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Brands" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/brands", "brands");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

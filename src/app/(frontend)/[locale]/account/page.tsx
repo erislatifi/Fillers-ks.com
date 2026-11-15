@@ -8,8 +8,11 @@ import { getCurrentCustomer, toProfile } from "@/lib/customerSession";
 import { logoutCustomer } from "./actions";
 import type { AppLocale } from "@/i18n/routing";
 import type { Customer } from "@/payload-types";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Account" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/account", "account");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

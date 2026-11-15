@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { Header } from "@/components/Header";
@@ -13,6 +13,8 @@ import { getMenus } from "@/lib/navigation";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { logoUrl as originalLogoUrl } from "@/components/media";
 import "../globals.css";
+import { getSeoContext } from "@/lib/seo";
+import { OrganizationJsonLd } from "@/components/SeoJsonLd";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -26,25 +28,25 @@ const manrope = Manrope({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://fillers-ks.com"),
-  title: {
-    default: "Fillers Kosovo | Premium Aesthetic Medicine Distributor",
-    template: "%s | Fillers Kosovo",
-  },
-  description:
-    "Kosovo's leading distributor of premium aesthetic medicine — dermal fillers, skin boosters, biostimulators and professional treatments from Juvederm, Teosyal, Profhilo, Neauvia and more. For licensed medical professionals only.",
-  keywords: [
-    "dermal fillers Kosovo",
-    "aesthetic medicine distributor",
-    "Juvederm Kosovo",
-    "Profhilo Kosovo",
-    "Teosyal",
-    "skin boosters",
-    "biostimulators",
-  ],
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const appLocale = (await params).locale as AppLocale;
+  const [{ settings, siteUrl, siteName, indexable }, t] = await Promise.all([
+    getSeoContext(appLocale),
+    getTranslations({ locale: appLocale, namespace: "seo" }),
+  ]);
+  return {
+    metadataBase: new URL(siteUrl),
+    applicationName: siteName,
+    title: { default: settings.seoDefaultTitle || t("homeTitle"), template: `%s | ${siteName}` },
+    description: settings.seoDefaultDescription || t("homeDescription"),
+    // Only the official domain is indexed; the test copy (shop-fillers-ks.com) stays out of Google.
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+    verification: {
+      ...(settings.googleVerification ? { google: settings.googleVerification.trim() } : {}),
+      ...(settings.bingVerification ? { other: { "msvalidate.01": settings.bingVerification.trim() } } : {}),
+    },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -82,6 +84,7 @@ export default async function RootLayout({ children, params }: Props) {
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CartProvider>
+            <OrganizationJsonLd locale={appLocale} />
             <AnnouncementBar announcement={siteSettings.announcement} />
             <Header brands={brands} categories={categories} menu={{ items: menus.header, showWishlist: menus.showWishlist }} contact={{ contactPhone, contactEmail, tagline, topBarNotice, englishEnabled, logoUrl }} />
             <main className="flex-1 flex flex-col">{children}</main>

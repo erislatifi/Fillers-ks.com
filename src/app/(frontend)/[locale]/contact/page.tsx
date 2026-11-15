@@ -3,15 +3,14 @@ import { PageHero } from "@/components/PageHero";
 import { ContactForm } from "@/components/ContactForm";
 import { getSiteSettings } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
 export async function generateMetadata({ params }: Props) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale: locale as AppLocale, namespace: "contact" });
-  return { title: t("eyebrow") };
+  return staticPageMetadata((await params).locale, "/contact", "contact");
 }
 
 export default async function ContactPage({ params }: Props) {

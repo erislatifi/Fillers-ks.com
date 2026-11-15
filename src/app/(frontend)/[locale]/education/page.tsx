@@ -4,8 +4,11 @@ import { PageHero } from "@/components/PageHero";
 import { MediaFrame, UploadedImage, mediaUrl, hueFromSlug } from "@/components/media";
 import { getArticles } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Educational Center" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/education", "education");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

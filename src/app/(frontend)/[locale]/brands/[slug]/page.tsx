@@ -7,6 +7,8 @@ import { BrandBadge } from "@/components/media";
 import { ArrowRightIcon, ShieldCheckIcon } from "@/components/icons";
 import { getBrandBySlug, getProductsByBrand } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/SeoJsonLd";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -14,12 +16,17 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
-  const brand = await getBrandBySlug(slug, locale as AppLocale);
+  const appLocale = locale as AppLocale;
+  const brand = await getBrandBySlug(slug, appLocale);
   if (!brand) return {};
-  return {
-    title: brand.name,
-    description: brand.description,
-  };
+  const t = await getTranslations({ locale: appLocale, namespace: "seo" });
+  return pageMetadata({
+    locale: appLocale,
+    path: `/brands/${brand.slug}`,
+    title: brand.seo?.title || t("brandTitle", { name: brand.name }),
+    description: brand.seo?.description || brand.description || t("brandDescription", { name: brand.name }),
+    image: brand.logo,
+  });
 }
 
 export default async function BrandPage({ params }: Props) {
@@ -34,6 +41,7 @@ export default async function BrandPage({ params }: Props) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={appLocale} items={[{ name: brand.name, path: `/brands/${brand.slug}` }]} />
       <section className="relative overflow-hidden bg-mist">
         <div
           className="absolute inset-0"

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { publicReadAdminWrite, hiddenForAgents } from '../access/isAdmin'
 import { readVisibleOrStaff, visibleField } from '../fields/visible'
+import { seoField } from '../fields/seo'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -49,5 +50,6 @@ export const Categories: CollectionConfig = {
         { label: 'Laser', value: 'laser' },
       ],
     },
+    seoField('P.sh. “Fillera me acid hialuronik në Kosovë”.'),
   ],
 }

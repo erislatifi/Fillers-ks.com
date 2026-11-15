@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { publicReadAdminWrite, hiddenForAgents } from '../access/isAdmin'
 import { readVisibleOrStaff, visibleField } from '../fields/visible'
+import { seoField } from '../fields/seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const Articles: CollectionConfig = {
@@ -71,5 +72,6 @@ export const Articles: CollectionConfig = {
       label: 'Foto e kopertinës',
       admin: { position: 'sidebar' },
     },
+    seoField('Mirë me pas fjalën që njerëzit e kërkojnë në Google.'),
   ],
 }

@@ -5,8 +5,11 @@ import { ProductCard } from "@/components/ProductCard";
 import { getProducts, getCategories, getBrands } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
 import type { Product } from "@/payload-types";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Shop" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return staticPageMetadata((await params).locale, "/catalog", "catalog");
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

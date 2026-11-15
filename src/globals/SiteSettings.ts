@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { hiddenForEditors, isAdmin } from '../access/isAdmin'
+import { hiddenForEditors, isAdmin, isAdminUser } from '../access/isAdmin'
 import { countryOptions } from '../lib/countries'
 import { panelOnly } from '../lib/commission'
 
@@ -14,6 +14,17 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: () => true,
     update: isAdmin,
+  },
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        // A new Instagram token counts from now; src/lib/instagram.ts renews it after 30 days.
+        if (data.instagramAccessToken && data.instagramAccessToken !== originalDoc?.instagramAccessToken) {
+          data.instagramTokenRefreshedAt = new Date().toISOString()
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -319,14 +330,85 @@ export const SiteSettings: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: 'instagramAccessToken',
+              type: 'text',
+              label: 'Tokeni i Instagram-it (postimet automatike)',
+              // Secret: only admins ever read it; the public API never returns it.
+              access: { read: ({ req }) => isAdminUser(req), update: ({ req }) => isAdminUser(req) },
+              admin: {
+                description:
+                  'Me të, ballina shfaq vetë 6 postimet e fundit (rifreskohen çdo orë; tokeni rinovohet vetë çdo muaj). Merret nga Meta for Developers → aplikacioni → Instagram → “Generate token” për llogarinë Business/Creator. Bosh = fotot me dorë te Ballina → Instagram.',
+              },
+            },
+            {
+              name: 'instagramTokenRefreshedAt',
+              type: 'date',
+              label: 'Tokeni u rinovua më',
+              access: { read: ({ req }) => isAdminUser(req) },
+              admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+            },
           ],
         },
         {
           label: 'SEO',
-          description: 'Si shfaqet faqja në Google kur nuk ka titull tjetër.',
+          description: 'Si shfaqet faqja në Google dhe kur lidhja ndahet në WhatsApp/Facebook. Çdo produkt, brend, kategori dhe artikull ka edhe fushat e veta “SEO (Google)”.',
           fields: [
-            { name: 'seoDefaultTitle', type: 'text', localized: true, label: 'Titulli i parazgjedhur' },
-            { name: 'seoDefaultDescription', type: 'textarea', localized: true, label: 'Përshkrimi i parazgjedhur' },
+            {
+              name: 'seoDefaultTitle',
+              type: 'text',
+              localized: true,
+              label: 'Titulli i ballinës në Google',
+              admin: { description: 'Bosh = teksti standard. Fjalët më të rëndësishme (Fillers, Kosovë) në fillim.' },
+            },
+            {
+              name: 'seoDefaultDescription',
+              type: 'textarea',
+              localized: true,
+              label: 'Përshkrimi i ballinës në Google',
+              admin: { description: 'Rreth 140–160 shkronja. Bosh = teksti standard.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'seoSiteName',
+                  type: 'text',
+                  label: 'Emri i faqes',
+                  admin: { description: 'Shtohet pas çdo titulli, p.sh. “Juvederm | Fillers Kosovo”. Bosh = Fillers Kosovo.' },
+                },
+                {
+                  name: 'siteUrl',
+                  type: 'text',
+                  label: 'Adresa kryesore e faqes',
+                  admin: { description: 'P.sh. https://shop-fillers-ks.com. Ndërroje kur kalon në domain-in tjetër — Google e merr si adresë zyrtare.' },
+                },
+              ],
+            },
+            {
+              name: 'seoImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Foto kur ndahet lidhja',
+              admin: { description: 'Del kur dikush e dërgon lidhjen në WhatsApp/Facebook. Mirë 1200×630 px. Bosh = logoja.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'googleVerification',
+                  type: 'text',
+                  label: 'Kodi i Google Search Console',
+                  admin: { description: 'Vetëm vlera brenda content="…" të meta tag-ut që jep Google (metoda “HTML tag”).' },
+                },
+                {
+                  name: 'bingVerification',
+                  type: 'text',
+                  label: 'Kodi i Bing Webmaster',
+                  admin: { description: 'Opsionale — vlera e msvalidate.01.' },
+                },
+              ],
+            },
           ],
         },
       ],

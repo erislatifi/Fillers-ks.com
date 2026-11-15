@@ -194,6 +194,47 @@ export const Homepage: GlobalConfig = {
             },
           ],
         },
+        {
+          label: 'Instagram',
+          description: 'Seksioni "Na ndiq" në ballinë. Për postimet automatike: Cilësimet e faqes → Rrjetet sociale → Tokeni i Instagram-it. Pa token, shfaqen fotot që i ngarkon këtu.',
+          fields: [
+            {
+              name: 'instagram',
+              type: 'group',
+              label: false,
+              fields: [
+                {
+                  name: 'handle',
+                  type: 'text',
+                  label: 'Emri i profilit',
+                  admin: { description: 'Pa @, p.sh. fillers.kosovo. Lidhja te profili krijohet vetë.' },
+                },
+                {
+                  name: 'posts',
+                  type: 'array',
+                  label: 'Postimet (me dorë)',
+                  labels: { singular: 'Postim', plural: 'Postimet' },
+                  maxRows: 12,
+                  admin: { description: 'Përdoren kur s’ka token, ose kur Instagram-i s’përgjigjet. Foto katrore duken më mirë.' },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        { name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Foto' },
+                        {
+                          name: 'link',
+                          type: 'text',
+                          label: 'Lidhja e postimit',
+                          admin: { description: 'P.sh. https://www.instagram.com/p/… Bosh = profili.' },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

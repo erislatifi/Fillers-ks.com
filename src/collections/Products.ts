@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 import { isAdminUser, isStaffUser, publicReadAdminWrite } from '../access/isAdmin'
 import { panelOnly } from '../lib/commission'
+import { seoField } from '../fields/seo'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -143,5 +144,6 @@ export const Products: CollectionConfig = {
       label: 'Produkt i ri',
       admin: { position: 'sidebar', description: 'Shfaqet në seksionin “Të rejat” të Ballinës.' },
     },
+    seoField('P.sh. “Juvederm Voluma 2×1ml — filler për volum, çmimi në Kosovë”.'),
   ],
 }

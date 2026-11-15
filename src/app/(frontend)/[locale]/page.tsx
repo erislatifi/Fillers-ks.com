@@ -25,10 +25,24 @@ import {
 import { resolveSections, SECTION_KEYS, type SectionKey, type SectionText } from "@/lib/homepage";
 import { RenderBlock } from "@/components/blocks/RenderBlocks";
 import type { AppLocale } from "@/i18n/routing";
+import { getTranslations } from "next-intl/server";
+import { getSeoContext, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+export async function generateMetadata({ params }: Props) {
+  const appLocale = (await params).locale as AppLocale;
+  const [{ settings }, t] = await Promise.all([getSeoContext(appLocale), getTranslations({ locale: appLocale, namespace: "seo" })]);
+  return pageMetadata({
+    locale: appLocale,
+    path: "",
+    title: settings.seoDefaultTitle || t("homeTitle"),
+    absoluteTitle: true,
+    description: settings.seoDefaultDescription || t("homeDescription"),
+  });
+}
 
 export default async function Home({ params }: Props) {
   const { locale } = await params;

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { publicReadAdminWrite, hiddenForAgents } from '../access/isAdmin'
 import { readVisibleOrStaff, visibleField } from '../fields/visible'
+import { seoField } from '../fields/seo'
 
 export const Brands: CollectionConfig = {
   slug: 'brands',
@@ -95,5 +96,6 @@ export const Brands: CollectionConfig = {
       label: 'Logoja',
       admin: { position: 'sidebar', description: 'Mundësisht PNG me sfond transparent.' },
     },
+    seoField('P.sh. “Juvederm në Kosovë — distributor zyrtar”.'),
   ],
 }
