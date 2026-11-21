@@ -42,6 +42,8 @@ export async function getCategories(locale: AppLocale) {
     collection: "categories",
     locale,
     where: SHOWN,
+    // Order set by drag and drop in Katalogu → Kategoritë.
+    sort: "_order",
     limit: 50,
   });
   return result.docs;
@@ -73,6 +75,8 @@ export async function getProducts(locale: AppLocale) {
     collection: "products",
     locale,
     where: VISIBLE,
+    // Order set by drag and drop in Katalogu → Produktet.
+    sort: "_order",
     limit: 200,
     depth: 2,
   });
@@ -174,6 +178,7 @@ export async function getProductsByBrand(brandId: number, locale: AppLocale) {
     collection: "products",
     locale,
     where: { and: [{ brand: { equals: brandId } }, VISIBLE] },
+    sort: "_order",
     limit: 100,
     depth: 2,
   });
@@ -186,6 +191,7 @@ export async function getProductsByCategory(categoryId: number, locale: AppLocal
     collection: "products",
     locale,
     where: { and: [{ category: { equals: categoryId } }, VISIBLE] },
+    sort: "_order",
     limit: 100,
     depth: 2,
   });

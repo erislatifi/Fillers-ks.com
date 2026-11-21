@@ -11,12 +11,14 @@ const staffOnly: FieldAccess = ({ req }) => isStaffUser(req)
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Produkt', plural: 'Produktet' },
+  // Drag and drop in the list (handle on the left) sets the order in the shop.
+  orderable: true,
   admin: {
     useAsTitle: 'name',
     group: 'Katalogu',
     hidden: hiddenForAgents,
     defaultColumns: ['thumb', 'name', 'brand', 'price', 'stockStatus', 'seoScore', 'visible'],
-    description: 'Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim.',
+    description: 'Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim. Tërhiqi me dorezën majtas për t’i renditur në Shop.',
   },
   versions: { maxPerDoc: 10 },
   hooks: {

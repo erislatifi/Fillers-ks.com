@@ -37,8 +37,8 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
   const [settings, brands, categories, products, clinics, orders, visits] = await Promise.all([
     payload.findGlobal({ slug: "site-settings", depth: 0 }),
     payload.find({ collection: "brands", where: { visible: { not_equals: false } }, limit: 300, depth: 1, locale: "sq", sort: "name" }),
-    payload.find({ collection: "categories", where: { visible: { not_equals: false } }, limit: 100, depth: 0, locale: "sq" }),
-    payload.find({ collection: "products", where: VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "name" }),
+    payload.find({ collection: "categories", where: { visible: { not_equals: false } }, limit: 100, depth: 0, locale: "sq", sort: "_order" }),
+    payload.find({ collection: "products", where: VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "_order" }),
     payload.find({ collection: "customers", where: { agent: { equals: agent.id } }, limit: 1000, depth: 0, sort: "clinicName" }),
     payload.find({ collection: "orders", where: { agent: { equals: agent.id } }, limit: 300, depth: 0, sort: "-createdAt" }),
     payload.find({

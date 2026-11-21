@@ -447,13 +447,14 @@ export interface Media {
   };
 }
 /**
- * Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim.
+ * Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim. Tërhiqi me dorezën majtas për t’i renditur në Shop.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
   id: number;
+  _order?: string | null;
   /**
    * Hiqe tikun për ta fshehur pa e fshirë.
    */
@@ -606,13 +607,14 @@ export interface Brand {
   createdAt: string;
 }
 /**
- * Grupet e produkteve (p.sh. Filerë dermik, Biostimulues). Përdoren si filtra në katalog.
+ * Grupet e produkteve (p.sh. Filerë dermik, Biostimulues). Përdoren si filtra në katalog. Tërhiqi me dorezën majtas për t’i renditur — renditja del njësoj në faqe.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: number;
+  _order?: string | null;
   /**
    * Hiqe tikun për ta fshehur kategorinë pa e fshirë. Fshihen edhe produktet e saj.
    */
@@ -1287,6 +1289,7 @@ export interface SubscribersSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
+  _order?: T;
   visible?: T;
   commissionRate?: T;
   quoteOnly?: T;
@@ -1348,6 +1351,7 @@ export interface BrandsSelect<T extends boolean = true> {
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
+  _order?: T;
   visible?: T;
   name?: T;
   slug?: T;

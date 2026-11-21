@@ -130,7 +130,7 @@ async function productsFor(block: Of<"productRow">, locale: AppLocale): Promise<
           : block.source === "onSale"
             ? { compareAtPrice: { greater_than: 0 } }
             : { bestSeller: { equals: true } };
-  const res = await payload.find({ collection: "products", locale, depth: 2, limit, where: { and: [where, VISIBLE] } });
+  const res = await payload.find({ collection: "products", locale, depth: 2, limit, sort: "_order", where: { and: [where, VISIBLE] } });
   return res.docs;
 }
 

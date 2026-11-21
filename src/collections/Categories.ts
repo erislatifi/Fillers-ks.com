@@ -6,12 +6,14 @@ import { seoField } from '../fields/seo'
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'Kategori', plural: 'Kategoritë' },
+  // Drag and drop in the list (handle on the left) sets the order on the site too.
+  orderable: true,
   admin: {
     useAsTitle: 'name',
     group: 'Katalogu',
     hidden: hiddenForAgents,
     defaultColumns: ['name', 'slug', 'visible'],
-    description: 'Grupet e produkteve (p.sh. Filerë dermik, Biostimulues). Përdoren si filtra në katalog.',
+    description: 'Grupet e produkteve (p.sh. Filerë dermik, Biostimulues). Përdoren si filtra në katalog. Tërhiqi me dorezën majtas për t’i renditur — renditja del njësoj në faqe.',
   },
   access: { ...publicReadAdminWrite, read: readVisibleOrStaff },
   fields: [
