@@ -5,7 +5,9 @@ import { Button } from "@/components/Button";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductCard } from "@/components/ProductCard";
 import { Rail } from "@/components/Rail";
-import { MediaFrame, VialGlyph, DeviceGlyph, UploadedImage, mediaUrl, hueFromSlug } from "@/components/media";
+import { MediaFrame, VialGlyph, DeviceGlyph, mediaUrl, hueFromSlug } from "@/components/media";
+import { ProductGallery } from "@/components/ProductGallery";
+import { productImageUrl } from "@/components/ProductImage";
 import { ArrowRightIcon, ShieldCheckIcon, TruckIcon } from "@/components/icons";
 import { Badge } from "@/components/Badge";
 import { getProductBySlug, getProductsByBrand } from "@/lib/payload";
@@ -48,7 +50,7 @@ export default async function ProductPage({ params }: Props) {
   const ts = await getTranslations("stock");
   const onSale = !product.quoteOnly && !!product.compareAtPrice && product.compareAtPrice > (product.price ?? 0);
   const Glyph = category?.slug === "lasers-devices" ? DeviceGlyph : VialGlyph;
-  const images = (product.images ?? []).filter((img) => mediaUrl(img));
+  const images = (product.images ?? []).filter((img) => productImageUrl(img));
 
   const related = brand ? await getProductsByBrand(brand.id, appLocale) : [];
   const relatedFiltered = related.filter((p) => p.slug !== product.slug).slice(0, 6);
@@ -78,35 +80,31 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12">
-            <div>
-              <MediaFrame hue={hueFromSlug(product.slug)} className="aspect-square rounded-3xl border border-line">
-                {images.length > 0 ? (
-                  <UploadedImage media={images[0]} />
-                ) : (
+            <ProductGallery
+              images={images.map((img) => ({
+                src: productImageUrl(img)!,
+                alt: (typeof img === "object" && img.alt) || product.name,
+              }))}
+              empty={
+                <MediaFrame hue={hueFromSlug(product.slug)} className="absolute inset-0">
                   <Glyph className="absolute inset-0 h-full w-full p-16 text-ink/55" />
-                )}
-                {product.bestSeller && (
-                  <Badge variant="dark" className="absolute top-4 left-4">
-                    {t("badge")}
-                  </Badge>
-                )}
-                {product.newArrival && (
-                  <Badge variant="accent" className="absolute top-4 right-4">
-                    {t("newBadge")}
-                  </Badge>
-                )}
-              </MediaFrame>
-
-              {images.length > 1 && (
-                <div className="mt-4 grid grid-cols-4 gap-3">
-                  {images.slice(1, 5).map((img, i) => (
-                    <MediaFrame key={i} hue={hueFromSlug(product.slug)} className="aspect-square rounded-xl border border-line">
-                      <UploadedImage media={img} />
-                    </MediaFrame>
-                  ))}
-                </div>
-              )}
-            </div>
+                </MediaFrame>
+              }
+              overlay={
+                <>
+                  {product.bestSeller && (
+                    <Badge variant="dark" className="absolute top-4 left-4">
+                      {t("badge")}
+                    </Badge>
+                  )}
+                  {product.newArrival && (
+                    <Badge variant="accent" className="absolute top-4 right-4">
+                      {t("newBadge")}
+                    </Badge>
+                  )}
+                </>
+              }
+            />
 
             <div>
               {brand && (
@@ -162,7 +160,7 @@ export default async function ProductPage({ params }: Props) {
                     name={product.name}
                     brandName={brand?.name ?? ""}
                     price={product.price ?? 0}
-                    image={images[0] ? mediaUrl(images[0]) : null}
+                    image={images[0] ? productImageUrl(images[0]) : null}
                     size={product.size ?? undefined}
                   />
                 )}

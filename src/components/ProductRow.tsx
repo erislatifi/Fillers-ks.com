@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/payload-types";
-import { MediaFrame, VialGlyph, DeviceGlyph, UploadedImage, mediaUrl, hueFromSlug } from "@/components/media";
+import { MediaFrame, VialGlyph, DeviceGlyph, hueFromSlug } from "@/components/media";
+import { ProductImage, productImageUrl } from "@/components/ProductImage";
 import { Button } from "@/components/Button";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { ArrowRightIcon } from "@/components/icons";
@@ -19,8 +20,8 @@ export function ProductRow({ product }: { product: Product }) {
     <div className="flex flex-col sm:flex-row gap-6 rounded-2xl border border-line bg-paper p-5 sm:p-6">
       <Link href={`/products/${product.slug}`} className="shrink-0">
         <MediaFrame hue={hueFromSlug(product.slug)} className="h-40 w-40 sm:h-36 sm:w-36 rounded-xl border border-line">
-          {mediaUrl(image) ? (
-            <UploadedImage media={image} />
+          {productImageUrl(image) ? (
+            <ProductImage media={image} sizes="160px" />
           ) : (
             <Glyph className="absolute inset-0 h-full w-full p-8 text-ink/55" />
           )}
@@ -73,7 +74,7 @@ export function ProductRow({ product }: { product: Product }) {
               name={product.name}
               brandName={brand?.name ?? ""}
               price={product.price ?? 0}
-              image={mediaUrl(image)}
+              image={productImageUrl(image)}
               size={product.size ?? undefined}
               compact
             />

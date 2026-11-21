@@ -3,7 +3,8 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { Product } from "@/payload-types";
-import { MediaFrame, VialGlyph, DeviceGlyph, UploadedImage, mediaUrl, hueFromSlug } from "@/components/media";
+import { MediaFrame, VialGlyph, DeviceGlyph, hueFromSlug } from "@/components/media";
+import { ProductImage, productImageUrl } from "@/components/ProductImage";
 import { HeartIcon, BagIcon } from "@/components/icons";
 import { Badge } from "@/components/Badge";
 import { useCart } from "@/contexts/CartContext";
@@ -34,7 +35,7 @@ export function ProductCard({ product, className = "w-[240px] sm:w-[268px] shrin
       name: product.name,
       brandName,
       price: product.price ?? 0,
-      image: mediaUrl(image),
+      image: productImageUrl(image),
       size: product.size ?? undefined,
     });
   };
@@ -47,8 +48,9 @@ export function ProductCard({ product, className = "w-[240px] sm:w-[268px] shrin
       <div className="relative">
         <MediaFrame hue={hueFromSlug(product.slug)} className={compact ? "aspect-square rounded-xl border border-line" : "aspect-[4/5] rounded-2xl border border-line"}>
           {image ? (
-            <UploadedImage
+            <ProductImage
               media={image}
+              sizes={compact ? "(min-width: 1280px) 18vw, (min-width: 640px) 30vw, 50vw" : "(min-width: 640px) 268px, 240px"}
               className="transition-transform duration-500 group-hover:scale-[1.04]"
             />
           ) : (

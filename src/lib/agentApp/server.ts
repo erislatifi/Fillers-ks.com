@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
 import type { Payload } from "payload";
 import { getPayloadClient, isPublicProduct, VISIBLE } from "@/lib/payload";
-import { logoUrl, mediaUrl } from "@/components/media";
+import { logoUrl } from "@/components/media";
+import { productImageUrl } from "@/components/ProductImage";
 import { checkoutChoices, paymentsFor, type DeliveryMethod } from "@/lib/checkout";
 import type { Customer, Media, Product, User } from "@/payload-types";
 import type { AgentBootstrap, AgentClinic, AgentOrderSummary, AgentVisit } from "./types";
@@ -15,8 +16,8 @@ export async function getAgent(): Promise<{ payload: Payload; agent: User } | { 
   return { payload, agent: null };
 }
 
-const imageUrl = (m: number | Media | null | undefined) =>
-  m && typeof m === "object" ? (m.sizes?.card?.url ?? mediaUrl(m)) : null;
+// Uncropped product photo (the tablet shows it whole, like the website).
+const imageUrl = (m: number | Media | null | undefined) => productImageUrl(m);
 
 export const toClinic = (c: Customer): AgentClinic => ({
   id: c.id,

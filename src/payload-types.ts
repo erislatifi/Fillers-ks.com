@@ -444,6 +444,14 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
+    product?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
 }
 /**
@@ -1416,6 +1424,16 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
+        product?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
       };
 }
 /**
@@ -2024,6 +2042,10 @@ export interface SiteSetting {
    */
   englishEnabled?: boolean | null;
   /**
+   * Ndalon klikun e djathtë “Ruaj foton”, tërheqjen e fotove dhe mbajtjen e gjatë në telefon. (Screenshot-in s’e ndalon asnjë faqe.)
+   */
+  protectImages?: boolean | null;
+  /**
    * Lart në header dhe poshtë në footer.
    */
   logoSize?: ('small' | 'medium' | 'large') | null;
@@ -2333,6 +2355,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   logo?: T;
   favicon?: T;
   englishEnabled?: T;
+  protectImages?: T;
   logoSize?: T;
   logoText?: T;
   brandName?: T;

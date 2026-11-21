@@ -584,5 +584,16 @@
     "checkoutTitle": "Checkout",
     "cartTitle": "Cart",
     "wishlistTitle": "Wishlist"
+  },
+  "gallery": {
+    "open": "Enlarge photo",
+    "hint": "Hover to zoom · click for full screen",
+    "photo": "Photo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "zoomHint": "Double-tap or use + / − to zoom; drag the photo to move it."
   }
 }

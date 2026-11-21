@@ -98,7 +98,7 @@ export function CatalogView({ data, cart, presentation, onAdd }: Props) {
             <div className="relative aspect-square bg-mist">
               {p.images[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
+                <img src={p.images[0]} alt={p.name} loading="lazy" draggable={false} className="h-full w-full bg-white object-contain p-3" />
               ) : (
                 <div className="flex h-full items-center justify-center font-display text-3xl text-ink/20">{p.brandName.slice(0, 2)}</div>
               )}
@@ -189,7 +189,7 @@ function ProductSheet({
             <div className="aspect-square overflow-hidden rounded-2xl bg-mist">
               {product.images[image] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.images[image]} alt={product.name} className="h-full w-full object-contain" />
+                <img src={product.images[image]} alt={product.name} draggable={false} className="h-full w-full bg-white object-contain p-4" />
               )}
             </div>
             {product.images.length > 1 && (
@@ -197,7 +197,7 @@ function ProductSheet({
                 {product.images.map((src, i) => (
                   <button key={src} onClick={() => setImage(i)} className={`h-16 w-16 overflow-hidden rounded-xl border-2 ${i === image ? "border-accent" : "border-transparent"}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="h-full w-full object-cover" />
+                    <img src={src} alt="" draggable={false} className="h-full w-full bg-white object-contain p-1" />
                   </button>
                 ))}
               </div>

@@ -268,6 +268,16 @@ export const SiteSettings: GlobalConfig = {
                   label: 'Shfaq zgjedhjen e gjuhës angleze (EN)',
                   admin: { description: 'Hiqe tikun për ta fshehur butonin SQ/EN. Faqja kryesore mbetet në shqip.' },
                 },
+                {
+                  name: 'protectImages',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'Mbroj fotot nga kopjimi',
+                  admin: {
+                    description:
+                      'Ndalon klikun e djathtë “Ruaj foton”, tërheqjen e fotove dhe mbajtjen e gjatë në telefon. (Screenshot-in s’e ndalon asnjë faqe.)',
+                  },
+                },
               ],
             },
             {

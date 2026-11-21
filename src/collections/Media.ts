@@ -26,6 +26,8 @@ export const Media: CollectionConfig = {
       { name: 'thumbnail', width: 400, height: 400, position: 'centre' },
       { name: 'card', width: 800, height: 1000, position: 'centre' },
       { name: 'hero', width: 1600, height: 2000, position: 'centre' },
+      // Product photos: the whole picture (never cropped, never enlarged), max 1400 px.
+      { name: 'product', width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true },
     ],
     mimeTypes: ['image/*'],
   },

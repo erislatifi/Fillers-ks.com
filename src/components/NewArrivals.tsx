@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/payload-types";
 import { SectionHeading } from "@/components/SectionHeading";
-import { MediaFrame, VialGlyph, DeviceGlyph, UploadedImage, hueFromSlug } from "@/components/media";
+import { MediaFrame, VialGlyph, DeviceGlyph, hueFromSlug } from "@/components/media";
+import { ProductImage } from "@/components/ProductImage";
 import { Rail } from "@/components/Rail";
 import { ArrowRightIcon } from "@/components/icons";
 import type { SectionText } from "@/lib/homepage";
@@ -50,8 +51,10 @@ export async function NewArrivals({ products, heading }: Props) {
                     className="aspect-[16/11] rounded-3xl border border-line"
                   >
                     {image ? (
-                      <UploadedImage
+                      <ProductImage
                         media={image}
+                        sizes="360px"
+                        padding="6% 10% 22%"
                         className="transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (

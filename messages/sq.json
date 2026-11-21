@@ -584,5 +584,16 @@
     "checkoutTitle": "Përfundo porosinë",
     "cartTitle": "Shporta",
     "wishlistTitle": "Të preferuarat"
+  },
+  "gallery": {
+    "open": "Zmadho foton",
+    "hint": "Kalo miun për zmadhim · kliko për ekran të plotë",
+    "photo": "Foto",
+    "zoomIn": "Zmadho",
+    "zoomOut": "Zvogëlo",
+    "close": "Mbyll",
+    "previous": "Foto e mëparshme",
+    "next": "Foto e radhës",
+    "zoomHint": "Prek dy herë ose përdor + / − për zmadhim; tërhiqe foton për ta lëvizur."
   }
 }

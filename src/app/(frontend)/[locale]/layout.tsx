@@ -11,6 +11,7 @@ import { getBrands, getCategories, getSiteSettings } from "@/lib/payload";
 import { getFooterPages } from "@/lib/pages";
 import { getMenus } from "@/lib/navigation";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { ImageGuard } from "@/components/ImageGuard";
 import { logoUrl as originalLogoUrl } from "@/components/media";
 import "../globals.css";
 import { getSeoContext } from "@/lib/seo";
@@ -81,7 +82,11 @@ export default async function RootLayout({ children, params }: Props) {
       lang={locale}
       className={`${inter.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+      <body
+        className="min-h-full flex flex-col bg-paper text-ink"
+        data-protect-images={siteSettings.protectImages !== false ? "" : undefined}
+      >
+        {siteSettings.protectImages !== false && <ImageGuard />}
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CartProvider>
             <OrganizationJsonLd locale={appLocale} />

@@ -81,7 +81,7 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-mist">
               {l.product.images[0] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={l.product.images[0]} alt="" className="h-full w-full object-cover" />
+                <img src={l.product.images[0]} alt="" draggable={false} className="h-full w-full bg-white object-contain p-1.5" />
               )}
             </div>
             <div className="min-w-0 flex-1">
