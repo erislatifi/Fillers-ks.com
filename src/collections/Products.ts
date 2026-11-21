@@ -112,7 +112,13 @@ export const Products: CollectionConfig = {
         {
           label: 'Bazë',
           fields: [
-            { name: 'name', type: 'text', required: true, label: 'Emri i produktit' },
+            {
+              name: 'name',
+              type: 'text',
+              required: true,
+              label: 'Emri i produktit',
+              admin: { components: { Cell: './components/admin/ProductAdmin#ProductNameCell' } },
+            },
             {
               name: 'slug',
               type: 'text',

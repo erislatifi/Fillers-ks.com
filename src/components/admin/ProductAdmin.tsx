@@ -23,8 +23,40 @@ function thumbFor(id: number) {
   return thumbCache.get(id)!
 }
 
-/** List: first product photo. */
-export function ProductThumbCell({ rowData }: { rowData?: { images?: (number | MediaLike)[] | null } }) {
+type CellLinkProps = { collectionSlug?: string; linkURL?: string; rowData?: { id?: number | string } }
+
+// Payload only links the FIRST column to the document; the photo and the name both open the
+// product here, whatever order the columns are in.
+const docHref = ({ collectionSlug, linkURL, rowData }: CellLinkProps) =>
+  linkURL ?? (rowData?.id != null ? `/admin/collections/${collectionSlug ?? 'products'}/${rowData.id}` : undefined)
+
+/** List: product name, always a link to edit the product. */
+export function ProductNameCell(props: CellLinkProps & { cellData?: string }) {
+  const href = docHref(props)
+  const name = props.cellData || '—'
+  return href ? (
+    <a href={href} style={{ fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+      {name}
+    </a>
+  ) : (
+    <span>{name}</span>
+  )
+}
+
+/** List: first product photo (opens the product). */
+export function ProductThumbCell(props: CellLinkProps & { rowData?: { id?: number | string; images?: (number | MediaLike)[] | null } }) {
+  const href = docHref(props)
+  return href ? (
+    <a href={href} aria-label="Hap produktin" style={{ display: 'inline-block' }}>
+      <ProductThumb images={props.rowData?.images} />
+    </a>
+  ) : (
+    <ProductThumb images={props.rowData?.images} />
+  )
+}
+
+function ProductThumb({ images }: { images?: (number | MediaLike)[] | null }) {
+  const rowData = { images }
   const first = rowData?.images?.[0]
   const direct = first && typeof first === 'object' ? first.sizes?.thumbnail?.url ?? first.url ?? null : null
   const [url, setUrl] = useState<string | null>(direct)

@@ -4,6 +4,7 @@ import { MapLinkCell as MapLinkCell_90a69178f2700727dad211b20bdde887 } from '../
 import { SeoChecklist as SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { ProductThumbCell as ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { SeoCell as SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { ProductNameCell as ProductNameCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { MarginInfo as MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { StockCell as StockCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -51,6 +52,7 @@ export const importMap = {
   "./components/admin/ProductAdmin#SeoChecklist": SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#ProductThumbCell": ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#SeoCell": SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#ProductNameCell": ProductNameCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#MarginInfo": MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#StockCell": StockCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
