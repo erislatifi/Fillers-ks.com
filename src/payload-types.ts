@@ -495,13 +495,41 @@ export interface Product {
    */
   size?: string | null;
   /**
-   * Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).
+   * Dy-tre fjali që dalin pranë çmimit. Teksti i gjatë dhe specifikat shkojnë te skeda “Detajet”. Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).
    */
   description: string;
   /**
    * Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.
    */
   images?: (number | Media)[] | null;
+  /**
+   * Teksti i gjatë: çka është, për çka përdoret, rezultatet, si aplikohet, përmbajtja e paketimit. Mund të vendosësh tituj, lista, tekst të trashë dhe lidhje.
+   */
+  details?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Tabela e shkurtër poshtë tekstit. P.sh. Përbërësi → Acid hialuronik · Përqendrimi → 20 mg/ml · Lidokaina → Po 0.3%.
+   */
+  specs?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Lëre 0 nëse produkti shitet vetëm me ofertë.
    */
@@ -1310,6 +1338,14 @@ export interface ProductsSelect<T extends boolean = true> {
   size?: T;
   description?: T;
   images?: T;
+  details?: T;
+  specs?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
   price?: T;
   compareAtPrice?: T;
   costPrice?: T;

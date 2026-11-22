@@ -13,16 +13,35 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ filter?: string; category?: string; brand?: string }>;
+  searchParams: Promise<{ filter?: string; category?: string; brand?: string; q?: string }>;
 };
 
 const slugOf = (rel: Product["brand"] | Product["category"]) => (typeof rel === "object" && rel ? rel.slug : "");
 
 type Facet = { slug: string; name: string; count: number };
 
+/** Lowercase, no accents (ë → e, ç → c), so "gel" finds "Gël" and "cmim" finds "çmim". */
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9.,%]+/g, " ")
+    .trim();
+const nameOf = (rel: Product["brand"] | Product["category"]) => (typeof rel === "object" && rel ? rel.name : "");
+
+/** Every word of the search must appear in the product's name, brand, category, size, code or description. */
+function matchesSearch(p: Product, words: string[]) {
+  if (!words.length) return true;
+  const haystack = fold([p.name, nameOf(p.brand), nameOf(p.category), p.size, p.sku, p.barcode, p.description].filter(Boolean).join(" "));
+  return words.every((w) => haystack.includes(w));
+}
+
 export default async function CatalogPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { filter, category, brand } = await searchParams;
+  const { filter, category, brand, q: rawQ } = await searchParams;
+  const q = (rawQ ?? "").trim().slice(0, 80);
+  const words = fold(q).split(" ").filter(Boolean);
   const appLocale = locale as AppLocale;
   const t = await getTranslations({ locale: appLocale, namespace: "catalogPage" });
 
@@ -35,6 +54,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
   let base = allProducts;
   if (filter === "best-sellers") base = base.filter((p) => p.bestSeller);
   if (filter === "new-arrivals") base = base.filter((p) => p.newArrival);
+  if (words.length) base = base.filter((p) => matchesSearch(p, words));
 
   const inCategory = category ? base.filter((p) => slugOf(p.category) === category) : base;
   const inBrand = brand ? base.filter((p) => slugOf(p.brand) === brand) : base;
@@ -52,6 +72,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
   const hrefFor = (overrides: { category?: string | null; brand?: string | null }) => {
     const qs = new URLSearchParams();
     if (filter) qs.set("filter", filter);
+    if (q) qs.set("q", q);
     const nextCategory = overrides.category !== undefined ? overrides.category : category;
     const nextBrand = overrides.brand !== undefined ? overrides.brand : brand;
     if (nextCategory) qs.set("category", nextCategory);
@@ -107,6 +128,24 @@ export default async function CatalogPage({ params, searchParams }: Props) {
           </aside>
 
           <div className="min-w-0">
+            <form action={`/${locale}/catalog`} method="get" role="search" className="mb-5 flex gap-2">
+              {filter && <input type="hidden" name="filter" value={filter} />}
+              {category && <input type="hidden" name="category" value={category} />}
+              {brand && <input type="hidden" name="brand" value={brand} />}
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                enterKeyHint="search"
+                placeholder={t("search")}
+                aria-label={t("search")}
+                className="min-w-0 flex-1 rounded-full border border-line bg-paper px-5 py-2.5 text-[14px] outline-none transition-colors placeholder:text-ink-faint focus:border-accent"
+              />
+              <button type="submit" className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper transition-colors hover:bg-accent-deep">
+                {t("searchButton")}
+              </button>
+            </form>
+
             {/* Mobile/tablet: one scrollable row of chips per filter. */}
             <div className="mb-5 space-y-3 lg:hidden">
               {groups.map((g) => (
@@ -124,7 +163,16 @@ export default async function CatalogPage({ params, searchParams }: Props) {
             </div>
 
             <p className="mb-5 text-[13px] text-ink-faint">
+              {q && <span className="font-medium text-ink">{t("resultsFor", { q })} · </span>}
               {t("count", { count: products.length })}
+              {q && (
+                <>
+                  {" · "}
+                  <Link href={{ pathname: "/catalog", query: Object.fromEntries(Object.entries({ filter, category, brand }).filter(([, v]) => v)) as Record<string, string> }} className="underline hover:text-accent-deep">
+                    {t("clearSearch")}
+                  </Link>
+                </>
+              )}
               {(category || brand) && (
                 <>
                   {" · "}
@@ -142,7 +190,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
                 ))}
               </div>
             ) : (
-              <p className="text-ink-soft text-sm">{t("empty")}</p>
+              <p className="text-ink-soft text-sm">{q ? t("noResults", { q }) : t("empty")}</p>
             )}
           </div>
         </div>

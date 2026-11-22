@@ -184,18 +184,29 @@ export function Header({ brands, categories, menu, contact }: Props) {
         {searchOpen && (
           <div className="border-t border-line bg-paper">
             <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-4">
-              <div className="flex items-center gap-3 rounded-full border border-line px-5 py-3 focus-within:border-accent transition-colors">
+              <form
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = new FormData(e.currentTarget).get("q")?.toString().trim() ?? "";
+                  setSearchOpen(false);
+                  router.push(q ? `/catalog?q=${encodeURIComponent(q)}` : "/catalog");
+                }}
+                className="flex items-center gap-3 rounded-full border border-line px-5 py-3 focus-within:border-accent transition-colors"
+              >
                 <SearchIcon className="h-4 w-4 text-ink-faint shrink-0" />
                 <input
                   autoFocus
-                  type="text"
+                  type="search"
+                  name="q"
+                  enterKeyHint="search"
                   placeholder={t("searchPlaceholder")}
                   className="w-full bg-transparent text-sm outline-none placeholder:text-ink-faint"
                 />
-                <button onClick={() => setSearchOpen(false)} aria-label="Close search">
+                <button type="button" onClick={() => setSearchOpen(false)} aria-label="Close search">
                   <CloseIcon className="h-4 w-4 text-ink-faint" />
                 </button>
-              </div>
+              </form>
             </div>
           </div>
         )}

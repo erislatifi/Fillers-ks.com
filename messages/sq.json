@@ -309,7 +309,11 @@
     "country": "Shteti"
   },
   "productPage": {
-    "deliveryEstimate": "Dërgesë brenda 1-2 ditësh pune"
+    "deliveryEstimate": "Dërgesë brenda 1-2 ditësh pune",
+    "detailsTitle": "Detajet e produktit",
+    "specsTitle": "Specifikat",
+    "professionalNotice": "Vetëm për profesionistë mjekësorë të licencuar dhe klinika estetike të certifikuara. Na kontaktoni për të verifikuar llogarinë dhe për të porositur.",
+    "moreFrom": "Më shumë nga {brand}"
   },
   "pages": {
     "eyebrow": "Informacion",
@@ -353,7 +357,12 @@
     "all": "Të gjitha",
     "count": "{count, plural, one {# produkt} other {# produkte}}",
     "clearFilters": "Pastro filtrat",
-    "filters": "Filtrat"
+    "filters": "Filtrat",
+    "search": "Kërko produkte…",
+    "searchButton": "Kërko",
+    "resultsFor": "Rezultatet për “{q}”",
+    "clearSearch": "Hiq kërkimin",
+    "noResults": "S’u gjet asnjë produkt për “{q}”. Provo një fjalë tjetër, p.sh. emrin e brendit."
   },
   "categoryPage": {
     "eyebrow": "Kategoria",

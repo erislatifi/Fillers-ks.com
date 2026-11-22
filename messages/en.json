@@ -309,7 +309,11 @@
     "country": "Country"
   },
   "productPage": {
-    "deliveryEstimate": "Delivery within 1-2 business days"
+    "deliveryEstimate": "Delivery within 1-2 business days",
+    "detailsTitle": "Product details",
+    "specsTitle": "Specifications",
+    "professionalNotice": "Available exclusively to licensed medical professionals and certified aesthetic clinics. Contact us to verify your account and place an order.",
+    "moreFrom": "More from {brand}"
   },
   "pages": {
     "eyebrow": "Information",
@@ -353,7 +357,12 @@
     "all": "All",
     "count": "{count, plural, one {# product} other {# products}}",
     "clearFilters": "Clear filters",
-    "filters": "Filters"
+    "filters": "Filters",
+    "search": "Search products…",
+    "searchButton": "Search",
+    "resultsFor": "Results for “{q}”",
+    "clearSearch": "Clear search",
+    "noResults": "No products found for “{q}”. Try another word, e.g. the brand name."
   },
   "categoryPage": {
     "eyebrow": "Category",

@@ -14,6 +14,19 @@ import { getProductBySlug, getProductsByBrand } from "@/lib/payload";
 import type { AppLocale } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/components/SeoJsonLd";
+import { RichText } from "@payloadcms/richtext-lexical/react";
+
+/** True when a rich text field holds any real text or an image (an empty editor still has an empty paragraph). */
+function hasRichText(value: unknown): boolean {
+  const walk = (node: unknown): boolean => {
+    if (!node || typeof node !== "object") return false;
+    const n = node as { type?: string; text?: string; children?: unknown[] };
+    if (n.type === "upload") return true;
+    if (typeof n.text === "string" && n.text.trim()) return true;
+    return (n.children ?? []).some(walk);
+  };
+  return walk((value as { root?: unknown } | null)?.root);
+}
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -53,6 +66,8 @@ export default async function ProductPage({ params }: Props) {
   const images = (product.images ?? []).filter((img) => productImageUrl(img));
 
   const related = brand ? await getProductsByBrand(brand.id, appLocale) : [];
+  const specs = (product.specs ?? []).filter((s) => s.label?.trim() && s.value?.trim());
+  const hasDetails = hasRichText(product.details);
   const relatedFiltered = related.filter((p) => p.slug !== product.slug).slice(0, 6);
 
   return (
@@ -178,21 +193,48 @@ export default async function ProductPage({ params }: Props) {
 
               <div className="mt-10 rounded-2xl border border-line bg-mist p-5 flex items-start gap-3">
                 <ShieldCheckIcon className="h-5 w-5 text-accent-deep shrink-0 mt-0.5" />
-                <p className="text-[13px] leading-relaxed text-ink-soft">
-                  Available exclusively to licensed medical professionals and certified aesthetic
-                  clinics. Contact us to verify your account and place an order.
-                </p>
+                <p className="text-[13px] leading-relaxed text-ink-soft">{tp("professionalNotice")}</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {(hasDetails || specs.length > 0) && (
+        <section className="border-t border-line bg-paper py-14 sm:py-16">
+          <div className="mx-auto grid max-w-[1400px] gap-12 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
+            {hasDetails ? (
+              <div>
+                <h2 className="mb-6 font-display text-2xl text-ink sm:text-3xl">{tp("detailsTitle")}</h2>
+                <div className="prose-fk max-w-2xl">
+                  <RichText data={product.details!} />
+                </div>
+              </div>
+            ) : (
+              <div />
+            )}
+            {specs.length > 0 && (
+              <div>
+                <h2 className="mb-6 font-display text-2xl text-ink sm:text-3xl">{tp("specsTitle")}</h2>
+                <dl className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+                  {specs.map((s, i) => (
+                    <div key={s.id ?? i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-5 py-3.5 text-[14px] odd:bg-mist/60">
+                      <dt className="font-medium text-ink">{s.label}</dt>
+                      <dd className="text-ink-soft">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {relatedFiltered.length > 0 && (
         <section className="bg-mist py-16 sm:py-20">
           <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
             <h2 className="font-display text-2xl sm:text-3xl text-ink mb-10">
-              More from {brand?.name}
+              {tp("moreFrom", { brand: brand?.name ?? "" })}
             </h2>
             <Rail>
               {relatedFiltered.map((p) => (

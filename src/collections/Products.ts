@@ -148,8 +148,11 @@ export const Products: CollectionConfig = {
               type: 'textarea',
               required: true,
               localized: true,
-              label: 'Përshkrimi',
-              admin: { description: 'Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).' },
+              label: 'Përshkrimi i shkurtër',
+              admin: {
+                description:
+                  'Dy-tre fjali që dalin pranë çmimit. Teksti i gjatë dhe specifikat shkojnë te skeda “Detajet”. Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas).',
+              },
             },
             {
               name: 'images',
@@ -158,6 +161,42 @@ export const Products: CollectionConfig = {
               hasMany: true,
               label: 'Fotot e produktit',
               admin: { description: 'Foto e parë është ajo kryesore. Ngarko foto të qarta, me sfond të pastër.' },
+            },
+          ],
+        },
+        {
+          label: 'Detajet',
+          description:
+            'Del në faqen e produktit nën foto, te “Detajet e produktit”. Shkruaje veç për shqip dhe veç për anglisht (ndërro gjuhën lart djathtas) — nëse anglishtja mbetet bosh, del teksti shqip.',
+          fields: [
+            {
+              name: 'details',
+              type: 'richText',
+              localized: true,
+              label: 'Përshkrimi i plotë',
+              admin: {
+                description:
+                  'Teksti i gjatë: çka është, për çka përdoret, rezultatet, si aplikohet, përmbajtja e paketimit. Mund të vendosësh tituj, lista, tekst të trashë dhe lidhje.',
+              },
+            },
+            {
+              name: 'specs',
+              type: 'array',
+              label: 'Specifikat',
+              labels: { singular: 'Specifikë', plural: 'Specifikat' },
+              admin: {
+                description: 'Tabela e shkurtër poshtë tekstit. P.sh. Përbërësi → Acid hialuronik · Përqendrimi → 20 mg/ml · Lidokaina → Po 0.3%.',
+                initCollapsed: false,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'label', type: 'text', required: true, localized: true, label: 'Emërtimi', admin: { width: '40%' } },
+                    { name: 'value', type: 'text', required: true, localized: true, label: 'Vlera', admin: { width: '60%' } },
+                  ],
+                },
+              ],
             },
           ],
         },
