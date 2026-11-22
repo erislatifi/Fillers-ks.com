@@ -75,6 +75,17 @@ export function NavTopLinks({
       )}
 
       {showImport && (
+        <NavGroupLinks group="Katalogu">
+          <Link
+            href="/admin/fotot-nordic"
+            className={`nav__link${pathname?.startsWith("/admin/fotot-nordic") ? " nav__link--selected" : ""}`}
+          >
+            <span className="nav__link-label">Fotot nga Nordic MS</span>
+          </Link>
+        </NavGroupLinks>
+      )}
+
+      {showImport && (
         <NavGroupLinks group="Administrimi">
           <Link
             href="/admin/importo"

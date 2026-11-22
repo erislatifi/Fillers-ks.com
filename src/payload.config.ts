@@ -94,6 +94,11 @@ export default buildConfig({
           path: '/komisionet',
         },
         // One-off import of the old WooCommerce catalog (admins only).
+        // Katalogu → Fotot nga Nordic MS (product photos from the supplier).
+        nordicPhotos: {
+          Component: './components/admin/NordicPhotosView#NordicPhotosView',
+          path: '/fotot-nordic',
+        },
         importWordPress: {
           Component: './components/admin/ImportView#ImportView',
           path: '/importo',
