@@ -165,7 +165,7 @@ export default async function ProductPage({ params }: Props) {
                     {ts("outOfStockButton")}
                   </span>
                 ) : product.quoteOnly ? (
-                  <Button href="/contact" size="lg">
+                  <Button href={`/contact?product=${encodeURIComponent(product.name)}`} size="lg">
                     {t("requestQuote")}
                     <ArrowRightIcon className="h-4 w-4" />
                   </Button>

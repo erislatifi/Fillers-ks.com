@@ -22,6 +22,8 @@ export async function sendContactMessage(_prev: FormState, form: FormData): Prom
     message: field(form, "message"),
   };
   if (!data.name || !looksLikeEmail(data.email) || data.message.length < 5) return { error: "missing-fields" };
+  // The team calls back on quotes and questions, so a phone number is required.
+  if (data.phone.replace(/D/g, "").length < 6) return { error: "phone" };
   if (data.message.length > 5000) return { error: "too-long" };
 
   try {

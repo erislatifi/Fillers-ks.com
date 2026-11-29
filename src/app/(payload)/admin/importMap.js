@@ -5,8 +5,6 @@ import { SeoChecklist as SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb } from '.
 import { ProductThumbCell as ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { SeoCell as SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { ProductNameCell as ProductNameCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
-import { MarginInfo as MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
-import { StockCell as StockCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -30,10 +28,14 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { MarginInfo as MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
+import { StockCell as StockCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { SectionRowLabel as SectionRowLabel_69cf432e6a30daf9aa29e8bde926e8d0 } from '../../../components/admin/SectionRowLabel'
 import { MenuRowLabel as MenuRowLabel_668d8c2abe8684f4a655aafbcea4edb8 } from '../../../components/admin/MenuRowLabel'
 import { TextsEditor as TextsEditor_8bc0a297d8b78438ab53800a7b1d0950 } from '../../../components/admin/TextsEditor'
 import { ZoneRowLabel as ZoneRowLabel_f0b9af5c4448b07c067f7e00394b8218 } from '../../../components/admin/ZoneRowLabel'
+import { PasswordField as PasswordField_14b4ceaceeea7c0b8419a22d1a114019 } from '../../../components/admin/PasswordField'
+import { EmailTestButton as EmailTestButton_3e385e55cd64b4443d054d13b5036d35 } from '../../../components/admin/EmailTestButton'
 import { Icon as Icon_078be3ac59220a397a1074e5597d364f } from '../../../components/admin/Logo'
 import { Logo as Logo_078be3ac59220a397a1074e5597d364f } from '../../../components/admin/Logo'
 import { LoginPanel as LoginPanel_5adbdd7eb140e0ea9956bd3aadac7374 } from '../../../components/admin/LoginPanel'
@@ -54,8 +56,6 @@ export const importMap = {
   "./components/admin/ProductAdmin#ProductThumbCell": ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#SeoCell": SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#ProductNameCell": ProductNameCell_a77f1a903c340ee1ff0ec458a7e57eeb,
-  "./components/admin/ProductAdmin#MarginInfo": MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb,
-  "./components/admin/ProductAdmin#StockCell": StockCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -79,10 +79,14 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "./components/admin/ProductAdmin#MarginInfo": MarginInfo_a77f1a903c340ee1ff0ec458a7e57eeb,
+  "./components/admin/ProductAdmin#StockCell": StockCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/SectionRowLabel#SectionRowLabel": SectionRowLabel_69cf432e6a30daf9aa29e8bde926e8d0,
   "./components/admin/MenuRowLabel#MenuRowLabel": MenuRowLabel_668d8c2abe8684f4a655aafbcea4edb8,
   "./components/admin/TextsEditor#TextsEditor": TextsEditor_8bc0a297d8b78438ab53800a7b1d0950,
   "./components/admin/ZoneRowLabel#ZoneRowLabel": ZoneRowLabel_f0b9af5c4448b07c067f7e00394b8218,
+  "./components/admin/PasswordField#PasswordField": PasswordField_14b4ceaceeea7c0b8419a22d1a114019,
+  "./components/admin/EmailTestButton#EmailTestButton": EmailTestButton_3e385e55cd64b4443d054d13b5036d35,
   "./components/admin/Logo#Icon": Icon_078be3ac59220a397a1074e5597d364f,
   "./components/admin/Logo#Logo": Logo_078be3ac59220a397a1074e5597d364f,
   "./components/admin/LoginPanel#LoginPanel": LoginPanel_5adbdd7eb140e0ea9956bd3aadac7374,

@@ -6,7 +6,7 @@ import { sendContactMessage } from "@/lib/formActions";
 import { Button } from "@/components/Button";
 import { CheckCircleIcon } from "@/components/icons";
 
-export function ContactForm() {
+export function ContactForm({ defaultMessage = "" }: { defaultMessage?: string }) {
   const t = useTranslations("contact");
   const [state, action, pending] = useActionState(sendContactMessage, null);
 
@@ -38,15 +38,15 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="c-phone" className="text-[13px] font-medium text-ink">{t("phone")}</label>
-        <input id="c-phone" name="phone" type="tel" autoComplete="tel" className="input mt-2" />
+        <input id="c-phone" name="phone" type="tel" required minLength={6} autoComplete="tel" className="input mt-2" />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="c-message" className="text-[13px] font-medium text-ink">{t("message")}</label>
-        <textarea id="c-message" name="message" rows={5} required maxLength={5000} className="input mt-2 resize-none" />
+        <textarea id="c-message" name="message" rows={5} required maxLength={5000} defaultValue={defaultMessage} className="input mt-2 resize-none" />
       </div>
       {state?.error && (
         <div className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 p-4 text-[13px] text-red-700">
-          {t("error")}
+          {state.error === "phone" ? t("phoneError") : t("error")}
         </div>
       )}
       <div className="sm:col-span-2">

@@ -2046,13 +2046,24 @@ export interface SiteSetting {
     minOrderAmount?: number | null;
   };
   /**
-   * Kërkon që email-i (SMTP) të jetë konfiguruar te Hostinger. Bosh = email-i i kontaktit.
-   */
-  orderNotificationEmail?: string | null;
-  /**
    * P.sh. Alp Estetik SHPK.
    */
   legalName?: string | null;
+  /**
+   * Bosh = email-i i kontaktit. Mund të jetë edhe Gmail-i juaj.
+   */
+  orderNotificationEmail?: string | null;
+  smtpHost?: string | null;
+  /**
+   * 465 (SSL) ose 587.
+   */
+  smtpPort?: number | null;
+  smtpUser?: string | null;
+  smtpPass?: string | null;
+  /**
+   * Si shfaqet te marrësi. Bosh = Fillers Kosovo.
+   */
+  emailFromName?: string | null;
   announcement?: {
     enabled?: boolean | null;
     /**
@@ -2378,8 +2389,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         cashOnDeliveryEnabled?: T;
         minOrderAmount?: T;
       };
-  orderNotificationEmail?: T;
   legalName?: T;
+  orderNotificationEmail?: T;
+  smtpHost?: T;
+  smtpPort?: T;
+  smtpUser?: T;
+  smtpPass?: T;
+  emailFromName?: T;
   announcement?:
     | T
     | {

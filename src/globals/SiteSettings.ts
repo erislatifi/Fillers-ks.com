@@ -197,18 +197,74 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
-              name: 'orderNotificationEmail',
-              type: 'email',
-              label: 'Email-i ku vijnë njoftimet për porosi dhe mesazhe',
-              admin: {
-                description: 'Kërkon që email-i (SMTP) të jetë konfiguruar te Hostinger. Bosh = email-i i kontaktit.',
-              },
-            },
-            {
               name: 'legalName',
               type: 'text',
               label: 'Emri ligjor i biznesit (në faturë)',
               admin: { description: 'P.sh. Alp Estetik SHPK.' },
+            },
+          ],
+        },
+        {
+          label: 'Email-i',
+          description:
+            'Njoftimet me email: porosi e re dhe mesazh/kërkesë për ofertë vijnë te ju; klinika merr konfirmimin e porosisë. Për Titan (email-i i Hostinger-it, p.sh. info@fillers-ks.com): serveri smtp.titan.email, porti 465, përdoruesi = adresa e plotë, fjalëkalimi = fjalëkalimi i asaj adrese.',
+          fields: [
+            {
+              name: 'orderNotificationEmail',
+              type: 'email',
+              label: 'Ku vijnë njoftimet (porositë dhe mesazhet)',
+              admin: { description: 'Bosh = email-i i kontaktit. Mund të jetë edhe Gmail-i juaj.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'smtpHost',
+                  type: 'text',
+                  access: { read: ({ req }) => isAdminUser(req) },
+                  label: 'Serveri SMTP',
+                  admin: { placeholder: 'smtp.titan.email' },
+                },
+                {
+                  name: 'smtpPort',
+                  type: 'number',
+                  access: { read: ({ req }) => isAdminUser(req) },
+                  label: 'Porti',
+                  admin: { placeholder: '465', description: '465 (SSL) ose 587.' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'smtpUser',
+                  type: 'text',
+                  access: { read: ({ req }) => isAdminUser(req) },
+                  label: 'Përdoruesi (adresa nga dërgohet)',
+                  admin: { placeholder: 'info@fillers-ks.com' },
+                },
+                {
+                  name: 'smtpPass',
+                  type: 'text',
+                  label: 'Fjalëkalimi i email-it',
+                  // Secret: only admins read it; never sent to the public site or API.
+                  access: { read: ({ req }) => isAdminUser(req), update: ({ req }) => isAdminUser(req) },
+                  admin: { components: { Field: './components/admin/PasswordField#PasswordField' } },
+                },
+              ],
+            },
+            {
+              name: 'emailFromName',
+              type: 'text',
+              access: { read: ({ req }) => isAdminUser(req) },
+              label: 'Emri i dërguesit',
+              admin: { placeholder: 'Fillers Kosovo', description: 'Si shfaqet te marrësi. Bosh = Fillers Kosovo.' },
+            },
+            {
+              name: 'emailTest',
+              type: 'ui',
+              admin: { components: { Field: './components/admin/EmailTestButton#EmailTestButton' } },
             },
           ],
         },

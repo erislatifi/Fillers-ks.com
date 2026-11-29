@@ -330,14 +330,16 @@
     "name": "Emri dhe mbiemri",
     "clinic": "Klinika (opsionale)",
     "email": "Email",
-    "phone": "Telefoni (opsionale)",
+    "phone": "Telefoni",
     "message": "Mesazhi",
     "send": "Dërgo mesazhin",
     "sending": "Duke dërguar…",
     "successTitle": "Mesazhi u dërgua!",
     "successText": "Faleminderit — do t'ju përgjigjemi sa më shpejt.",
     "error": "S'arritëm ta dërgojmë mesazhin. Kontrolloni fushat ose na telefononi.",
-    "mapTitle": "Harta e lokacionit tonë"
+    "mapTitle": "Harta e lokacionit tonë",
+    "quoteMessage": "Përshëndetje, dëshiroj një ofertë për: {product}",
+    "phoneError": "Shkruani një numër telefoni të vlefshëm që t'ju kontaktojmë."
   },
   "stock": {
     "in_stock": "Në stok",

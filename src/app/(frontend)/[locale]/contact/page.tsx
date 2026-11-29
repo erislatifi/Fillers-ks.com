@@ -7,14 +7,17 @@ import { staticPageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ product?: string }>;
 };
 
 export async function generateMetadata({ params }: Props) {
   return staticPageMetadata((await params).locale, "/contact", "contact");
 }
 
-export default async function ContactPage({ params }: Props) {
+export default async function ContactPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  // "Kërko ofertë" on a product links here with ?product=<name> to pre-fill the message.
+  const product = String((await searchParams).product ?? "").trim().slice(0, 150);
   const [siteSettings, t] = await Promise.all([
     getSiteSettings(locale as AppLocale),
     getTranslations({ locale: locale as AppLocale, namespace: "contact" }),
@@ -70,7 +73,7 @@ export default async function ContactPage({ params }: Props) {
             </div>
           </div>
 
-          <ContactForm />
+          <ContactForm defaultMessage={product ? t("quoteMessage", { product }) : ""} />
         </div>
 
         {siteSettings.showMap !== false && siteSettings.address && (
