@@ -1,13 +1,14 @@
 import nodemailer from "nodemailer";
 import { getPayloadClient } from "@/lib/payload";
-import type { ContactMessage, Order } from "@/payload-types";
+import type { ContactMessage, Order, SiteSetting } from "@/payload-types";
+import { NO_EMAIL_DOMAIN } from "@/lib/agentApp/server";
 import { countryName } from "@/lib/countries";
 
 // SMTP comes from Cilësimet e faqes → Email-i (admin-only password field); the host's env vars
 // (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, ORDER_EMAIL_FROM) are a fallback. Without either,
 // every function is a no-op and orders/messages are still saved in the admin.
 // Callers run these inside `after()`.
-type Mailer = { transporter: nodemailer.Transporter; from: string; inbox: string | null };
+type Mailer = { transporter: nodemailer.Transporter; from: string; inbox: string | null; settings: SiteSetting };
 
 async function mailer(): Promise<Mailer | null> {
   const payload = await getPayloadClient();
@@ -24,6 +25,7 @@ async function mailer(): Promise<Mailer | null> {
     transporter: nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } }),
     from: env.ORDER_EMAIL_FROM && !s.smtpUser ? env.ORDER_EMAIL_FROM : `"${name.replace(/"/g, "")}" <${user}>`,
     inbox: s.orderNotificationEmail || s.contactEmail || env.ORDER_EMAIL_TO || null,
+    settings: s,
   };
 }
 
@@ -61,11 +63,38 @@ export async function sendTestEmail(): Promise<{ ok: boolean; to?: string; error
   }
 }
 
+/** Clinics added on the tablet without an email get a placeholder address that must never be mailed. */
+const isRealEmail = (email: string | null | undefined) =>
+  !!email && /^[^s@]+@[^s@]+.[^s@]+$/.test(email) && !email.toLowerCase().endsWith(NO_EMAIL_DOMAIN);
+
+/**
+ * Who hears about a new order. Website orders: the notifications inbox + the clinic.
+ * Agent (tablet) orders follow Cilësimet e faqes → Email-i → "Porositë nga agjentët":
+ * by default no email to staff (they are in the admin) and no confirmation to the clinic.
+ */
+function orderRecipients(order: Order, m: Mailer) {
+  if (order.source !== "agent_tablet") return { staff: m.inbox, client: isRealEmail(order.email) };
+  const s = m.settings;
+  const staff = s.agentOrderNotify === "inbox" ? m.inbox : s.agentOrderNotify === "other" ? s.agentOrderEmail || null : null;
+  return { staff, client: Boolean(s.agentOrderClientEmail) && isRealEmail(order.email) };
+}
+
+async function agentName(order: Order) {
+  if (!order.agent) return null;
+  if (typeof order.agent === "object") return order.agent.fullName || order.agent.email;
+  const payload = await getPayloadClient();
+  const user = await payload.findByID({ collection: "users", id: order.agent, depth: 0 }).catch(() => null);
+  return user ? user.fullName || user.email : null;
+}
+
 const eur = (n: number | null | undefined) => (n == null ? "konfirmohet nga ekipi" : `€${n.toFixed(2)}`);
 
 export async function emailNewOrder(order: Order) {
   const m = await mailer();
   if (!m) return;
+  const to = orderRecipients(order, m);
+  if (!to.staff && !to.client) return;
+  const fromAgent = order.source === "agent_tablet" ? await agentName(order) : null;
   const lines = order.items.map((i) => `- ${i.quantity} × ${i.name}${i.size ? ` (${i.size})` : ""} — €${(i.price * i.quantity).toFixed(2)}`);
   const summary = [
     `Porosia ${order.orderNumber}`,
@@ -73,6 +102,7 @@ export async function emailNewOrder(order: Order) {
     ...lines,
     "",
     `Produktet: €${order.subtotal.toFixed(2)}`,
+    ...(order.discountAmount ? [`Zbritja${order.discountPercent ? ` (${order.discountPercent}%)` : ""}: −€${order.discountAmount.toFixed(2)}`] : []),
     `Transporti: ${eur(order.shippingCost)}`,
     `Totali: ${eur(order.total)}`,
     "",
@@ -80,17 +110,18 @@ export async function emailNewOrder(order: Order) {
     `Pagesa: ${{ pickup: "Në zyrë", bank_transfer: "Transfer bankar", cash_on_delivery: "Cash te korrieri" }[order.paymentMethod]}`,
   ].join("\n");
 
-  if (m.inbox) {
+  if (to.staff) {
     await send(
       m,
-      m.inbox,
-      `Porosi e re ${order.orderNumber} — ${order.clinicName}`,
-      `${summary}\n\nKlinika: ${order.clinicName}\nKontakti: ${order.contactName}, ${order.phone}, ${order.email}${
+      to.staff,
+      `${fromAgent ? `Porosi nga agjenti ${fromAgent}` : "Porosi e re"} ${order.orderNumber} — ${order.clinicName}`,
+      `${summary}${fromAgent ? `\nAgjenti: ${fromAgent} (tableti)` : ""}\n\nKlinika: ${order.clinicName}\nKontakti: ${order.contactName}, ${order.phone}, ${order.email}${
         order.needsInvoice ? `\nFaturë për: ${order.invoice?.companyName} (NUI ${order.invoice?.nui})` : ""
       }${order.notes ? `\nShënime: ${order.notes}` : ""}`,
-      order.email,
+      isRealEmail(order.email) ? order.email : undefined,
     );
   }
+  if (!to.client) return;
   await send(
     m,
     order.email,

@@ -2064,6 +2064,18 @@ export interface SiteSetting {
    * Si shfaqet te marrësi. Bosh = Fillers Kosovo.
    */
   emailFromName?: string | null;
+  /**
+   * Porositë nga faqja vijnë gjithmonë te email-i i njoftimeve. Porositë e agjentëve shihen gjithmonë te Shitjet → Porositë.
+   */
+  agentOrderNotify?: ('none' | 'inbox' | 'other') | null;
+  /**
+   * P.sh. email-i i menaxherit të shitjes.
+   */
+  agentOrderEmail?: string | null;
+  /**
+   * Vetëm kur klinika ka email të vërtetë — klinikat pa email s’marrin asgjë.
+   */
+  agentOrderClientEmail?: boolean | null;
   announcement?: {
     enabled?: boolean | null;
     /**
@@ -2396,6 +2408,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   smtpUser?: T;
   smtpPass?: T;
   emailFromName?: T;
+  agentOrderNotify?: T;
+  agentOrderEmail?: T;
+  agentOrderClientEmail?: T;
   announcement?:
     | T
     | {

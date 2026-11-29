@@ -262,6 +262,45 @@ export const SiteSettings: GlobalConfig = {
               admin: { placeholder: 'Fillers Kosovo', description: 'Si shfaqet te marrësi. Bosh = Fillers Kosovo.' },
             },
             {
+              type: 'collapsible',
+              label: 'Porositë nga agjentët (tableti)',
+              admin: { initCollapsed: false },
+              fields: [
+                {
+                  name: 'agentOrderNotify',
+                  type: 'select',
+                  defaultValue: 'none',
+                  label: 'Email për ju kur agjenti bën porosi',
+                  admin: {
+                    description:
+                      'Porositë nga faqja vijnë gjithmonë te email-i i njoftimeve. Porositë e agjentëve shihen gjithmonë te Shitjet → Porositë.',
+                  },
+                  options: [
+                    { label: 'Mos dërgo email (i shoh te admini)', value: 'none' },
+                    { label: 'Dërgo te email-i i njoftimeve, si porositë e faqes', value: 'inbox' },
+                    { label: 'Dërgo te një email tjetër', value: 'other' },
+                  ],
+                },
+                {
+                  name: 'agentOrderEmail',
+                  type: 'email',
+                  label: 'Email-i për porositë e agjentëve',
+                  access: { read: ({ req }) => isAdminUser(req) },
+                  admin: {
+                    condition: (data) => data?.agentOrderNotify === 'other',
+                    description: 'P.sh. email-i i menaxherit të shitjes.',
+                  },
+                },
+                {
+                  name: 'agentOrderClientEmail',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Dërgo konfirmim te klinika edhe për porositë e agjentit',
+                  admin: { description: 'Vetëm kur klinika ka email të vërtetë — klinikat pa email s’marrin asgjë.' },
+                },
+              ],
+            },
+            {
               name: 'emailTest',
               type: 'ui',
               admin: { components: { Field: './components/admin/EmailTestButton#EmailTestButton' } },
