@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Payload, TypedUser } from "payload";
-import { hasAdminRole, isAgentOnly } from "../../access/isAdmin";
+import { hasAdminRole, hasSalesRole, isAgentOnly } from "../../access/isAdmin";
 import { buildCommissionReport, currentMonth } from "../../lib/commissionReport";
 
 const TZ = "Europe/Belgrade";
@@ -228,7 +228,7 @@ async function AgentDashboard({ payload, user }: { payload: Payload; user: Typed
 
 export async function Dashboard({ payload, user }: { payload: Payload; user?: TypedUser }) {
   if (user && isAgentOnly(user as { collection?: string; roles?: string[] })) return <AgentDashboard payload={payload} user={user} />;
-  if (!hasAdminRole(user as { collection?: string; roles?: string[] } | undefined)) return <EditorDashboard />;
+  if (!hasSalesRole(user as { collection?: string; roles?: string[] } | undefined)) return <EditorDashboard />;
   const [products, brands, categories, ordersRes, testimonials, articles, promotions] = await Promise.all([
     payload.find({ collection: "products", limit: 1000, depth: 0 }),
     payload.find({ collection: "brands", limit: 200, depth: 0 }),
@@ -339,8 +339,13 @@ export async function Dashboard({ payload, user }: { payload: Payload; user?: Ty
     { href: "/admin/collections/promotions/create", icon: "tag", title: "Promocion i ri", text: "Oferta dhe paketa" },
     { href: "/admin/globals/homepage", icon: "home", title: "Ballina", text: "Seksionet dhe tekstet" },
     { href: "/admin/collections/pages", icon: "tag", title: "Faqet", text: "Kushtet, privatësia, FAQ" },
-    { href: "/admin/globals/site-settings", icon: "gear", title: "Cilësimet", text: "Kontakt, banka, rrjete" },
-    { href: "/admin/importo", icon: "box", title: "Importo nga WordPress", text: "Produktet e dyqanit të vjetër" },
+    // Settings and the import are for the administrator; a manager does not see them.
+    ...(hasAdminRole(user as { collection?: string; roles?: string[] } | undefined)
+      ? [
+          { href: "/admin/globals/site-settings", icon: "gear", title: "Cilësimet", text: "Kontakt, banka, rrjete" },
+          { href: "/admin/importo", icon: "box", title: "Importo nga WordPress", text: "Produktet e dyqanit të vjetër" },
+        ]
+      : []),
   ];
 
   return (

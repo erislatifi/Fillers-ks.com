@@ -1,5 +1,5 @@
 import type { AccessResult, CollectionConfig } from 'payload'
-import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
+import { hiddenForNonSales, isAdmin, isAgentUser, isSalesUser } from '../access/isAdmin'
 
 // Record of commission paid to an agent for a month; the commission report shows each
 // month as paid / unpaid from these.
@@ -15,7 +15,7 @@ export const CommissionPayouts: CollectionConfig = {
   },
   access: {
     read: ({ req }): AccessResult => {
-      if (isAdminUser(req)) return true
+      if (isSalesUser(req)) return true
       if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
       return false
     },

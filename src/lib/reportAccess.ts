@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { getPayloadClient } from "@/lib/payload";
-import { hasAdminRole, isAgentOnly } from "@/access/isAdmin";
+import { hasSalesRole, isAgentOnly } from "@/access/isAdmin";
 import { currentMonth, isMonth } from "@/lib/commissionReport";
 
 /**
@@ -11,7 +11,7 @@ export async function resolveReportRequest(params: { month?: string | null; agen
   const payload = await getPayloadClient();
   const { user } = await payload.auth({ headers: await headers() });
   const u = user as { id: number; collection?: string; roles?: string[] | null } | null;
-  const admin = hasAdminRole(u);
+  const admin = hasSalesRole(u);
   if (!admin && !isAgentOnly(u)) return null;
 
   const requested = Number(params.agent);

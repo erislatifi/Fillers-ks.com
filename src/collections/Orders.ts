@@ -1,11 +1,11 @@
 import type { AccessResult, CollectionConfig, FieldAccess } from 'payload'
-import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
+import { hiddenForNonSales, isAdmin, isAgentUser, isSales, isSalesUser } from '../access/isAdmin'
 import { applyCommission, panelOnly } from '../lib/commission'
 import { syncStockWithOrder } from '../lib/stock'
 import { countryOptions } from '../lib/countries'
 
 // Internal fields: a logged-in clinic can read its own orders, but never these.
-const staffOnly: FieldAccess = ({ req }) => isAdminUser(req)
+const staffOnly: FieldAccess = ({ req }) => isSalesUser(req)
 
 function generateOrderNumber() {
   const now = new Date()
@@ -31,13 +31,14 @@ export const Orders: CollectionConfig = {
     create: () => true,
     // Order contents include clinic contact details — staff see all, a customer only their own.
     read: ({ req }): AccessResult => {
-      if (isAdminUser(req)) return true
+      if (isSalesUser(req)) return true
       // A sales agent sees only the orders credited to them.
       if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
       if (req.user?.collection === 'customers') return { customer: { equals: req.user.id } }
       return false
     },
-    update: isAdmin,
+    update: isSales,
+    // Deleting an order stays with the administrator.
     delete: isAdmin,
   },
   hooks: {
@@ -201,7 +202,7 @@ export const Orders: CollectionConfig = {
       relationTo: 'users',
       label: 'Agjenti i shitjes',
       filterOptions: { roles: { in: ['agent'] } },
-      access: { read: panelOnly, update: ({ req }) => isAdminUser(req), create: ({ req }) => isAdminUser(req) },
+      access: { read: panelOnly, update: ({ req }) => isSalesUser(req), create: ({ req }) => isSalesUser(req) },
       admin: { position: 'sidebar', description: 'Kujt i llogaritet komisioni për këtë porosi.' },
     },
     {
@@ -368,7 +369,7 @@ export const Orders: CollectionConfig = {
               min: 0,
               max: 100,
               label: 'Komisioni (%)',
-              access: { read: panelOnly, update: ({ req }) => isAdminUser(req) },
+              access: { read: panelOnly, update: ({ req }) => isSalesUser(req) },
               admin: { description: 'Vendoset vetë; mund ta ndryshosh për këtë porosi.' },
             },
             {

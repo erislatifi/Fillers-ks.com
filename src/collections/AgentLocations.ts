@@ -1,5 +1,5 @@
 import type { AccessResult, CollectionConfig } from 'payload'
-import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
+import { hiddenForNonSales, isAdmin, isAgentUser, isSalesUser } from '../access/isAdmin'
 
 // GPS points from the agents' tablets: every 15 minutes while the app is open, plus at the
 // start and end of each visit. Written by /agjent/api/sync; read-only in the admin.
@@ -15,7 +15,7 @@ export const AgentLocations: CollectionConfig = {
   },
   access: {
     read: ({ req }): AccessResult => {
-      if (isAdminUser(req)) return true
+      if (isSalesUser(req)) return true
       if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
       return false
     },

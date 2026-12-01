@@ -1,9 +1,15 @@
 import type { Access, CollectionConfig, FieldAccess } from 'payload'
-import { hiddenForEditors, isAdmin, isAdminUser, isPanelUser } from '../access/isAdmin'
+import { hiddenForNonManagers, isAdmin, isAdminUser, isPanelUser, isSalesUser } from '../access/isAdmin'
 
 // Admins manage everyone; editors and agents can only see and update their own account.
 const adminOrSelf: Access = ({ req }) =>
   isAdminUser(req) ? true : isPanelUser(req) ? { id: { equals: req.user!.id } } : false
+
+// A manager also sees the sales agents (to follow their work) — read-only, never other accounts.
+const readUsers: Access = (args) =>
+  isAdminUser(args.req) || !isSalesUser(args.req)
+    ? adminOrSelf(args)
+    : { or: [{ id: { equals: args.req.user!.id } }, { roles: { contains: 'agent' } }] }
 
 // Only an admin may set roles, commission rates and referral codes — nobody promotes
 // themselves or raises their own commission.
@@ -20,16 +26,16 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     group: 'Administrimi',
-    hidden: hiddenForEditors,
+    hidden: hiddenForNonManagers,
     defaultColumns: ['email', 'fullName', 'roles', 'agentCode', 'defaultCommissionRate'],
-    description: 'Njerëzit që kanë qasje në këtë panel: administratorët, redaktorët dhe agjentët e shitjes.',
+    description: 'Njerëzit që kanë qasje në këtë panel: administratorët, menaxherët, redaktorët dhe agjentët e shitjes.',
   },
   // 7 days: agents work offline on tablets all day; a 2-hour session would stop their sync.
   auth: { tokenExpiration: 60 * 60 * 24 * 7 },
   // Staff accounts — a logged-in customer must not list or edit these.
   access: {
     admin: ({ req }) => isPanelUser(req),
-    read: adminOrSelf,
+    read: readUsers,
     create: isAdmin,
     update: adminOrSelf,
     delete: isAdmin,
@@ -44,10 +50,11 @@ export const Users: CollectionConfig = {
       access: adminOnlyWrite,
       admin: {
         description:
-          'Administrator: gjithçka. Redaktor: produktet, brendet, faqet, ballina dhe përmbajtja — pa shitjet. Agjent shitjeje: vetëm porositë, klinikat dhe komisioni i vet.',
+          'Administrator: gjithçka. Menaxher: porositë, klinikat, agjentët, vizitat, komisionet, mesazhet dhe katalogu — pa cilësimet, përdoruesit/rolet, importet dhe fshirjen e porosive. Redaktor: produktet, brendet, faqet, ballina dhe përmbajtja — pa shitjet. Agjent shitjeje: vetëm porositë, klinikat dhe komisioni i vet.',
       },
       options: [
         { label: 'Administrator', value: 'admin' },
+        { label: 'Menaxher', value: 'manager' },
         { label: 'Redaktor', value: 'editor' },
         { label: 'Agjent shitjeje', value: 'agent' },
       ],

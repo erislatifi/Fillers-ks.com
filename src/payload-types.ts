@@ -312,7 +312,7 @@ export interface Visit {
   createdAt: string;
 }
 /**
- * Njerëzit që kanë qasje në këtë panel: administratorët, redaktorët dhe agjentët e shitjes.
+ * Njerëzit që kanë qasje në këtë panel: administratorët, menaxherët, redaktorët dhe agjentët e shitjes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -320,9 +320,9 @@ export interface Visit {
 export interface User {
   id: number;
   /**
-   * Administrator: gjithçka. Redaktor: produktet, brendet, faqet, ballina dhe përmbajtja — pa shitjet. Agjent shitjeje: vetëm porositë, klinikat dhe komisioni i vet.
+   * Administrator: gjithçka. Menaxher: porositë, klinikat, agjentët, vizitat, komisionet, mesazhet dhe katalogu — pa cilësimet, përdoruesit/rolet, importet dhe fshirjen e porosive. Redaktor: produktet, brendet, faqet, ballina dhe përmbajtja — pa shitjet. Agjent shitjeje: vetëm porositë, klinikat dhe komisioni i vet.
    */
-  roles?: ('admin' | 'editor' | 'agent')[] | null;
+  roles?: ('admin' | 'manager' | 'editor' | 'agent')[] | null;
   fullName?: string | null;
   phone?: string | null;
   /**

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { AdminViewServerProps } from "payload";
 import { DefaultTemplate } from "@payloadcms/next/templates";
-import { hasAdminRole, isAgentOnly } from "../../access/isAdmin";
+import { hasAdminRole, hasSalesRole, isAgentOnly } from "../../access/isAdmin";
 import { buildCommissionReport, currentMonth, isMonth, listAgents, STATUS_LABELS } from "../../lib/commissionReport";
 import { Card, Kpi } from "./Dashboard";
 
@@ -21,7 +21,9 @@ export async function CommissionsView(props: AdminViewServerProps) {
   // Custom views don't always receive `user` directly; the request always has it.
   const user = props.user ?? initPageResult.req.user ?? undefined;
   const u = user as { id: number; collection?: string; roles?: string[] | null } | undefined;
-  const admin = hasAdminRole(u);
+  const admin = hasSalesRole(u);
+  // Recording a payout is the administrator's job; a manager only sees what is paid.
+  const canPay = hasAdminRole(u);
   const agent = isAgentOnly(u);
 
   const template = (children: React.ReactNode) => (
@@ -127,7 +129,7 @@ export async function CommissionsView(props: AdminViewServerProps) {
               {r.paid
                 ? `paguar ${eur(r.paid.amount)} më ${date(r.paid.paidAt)}${r.paid.amount < r.totals.commission ? ` — mbeten ${eur(r.totals.commission - r.paid.amount)}` : ""}`
                 : "pa paguar"}
-              {admin && (
+              {canPay && (
                 <>
                   {" · "}
                   <Link className="fk-link" href="/admin/collections/commission-payouts/create">

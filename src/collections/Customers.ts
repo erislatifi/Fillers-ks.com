@@ -1,10 +1,10 @@
 import type { Access, AccessResult, CollectionConfig } from 'payload'
-import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
+import { hiddenForNonSales, isAdmin, isAgentUser, isSalesUser } from '../access/isAdmin'
 import { panelOnly } from '../lib/commission'
 
 // A customer may only see and edit their own record; staff see everyone.
 const adminOrSelf: Access = ({ req }): AccessResult => {
-  if (isAdminUser(req)) return true
+  if (isSalesUser(req)) return true
   // A sales agent sees only the clinics assigned to them (read-only — see `update` below).
   if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
   if (req.user?.collection === 'customers') return { id: { equals: req.user.id } }
@@ -64,7 +64,7 @@ export const Customers: CollectionConfig = {
       relationTo: 'users',
       label: 'Agjenti i shitjes',
       filterOptions: { roles: { in: ['agent'] } },
-      access: { read: panelOnly, create: ({ req }) => isAdminUser(req), update: ({ req }) => isAdminUser(req) },
+      access: { read: panelOnly, create: ({ req }) => isSalesUser(req), update: ({ req }) => isSalesUser(req) },
       admin: { position: 'sidebar', description: 'Porositë e kësaj klinike i llogariten këtij agjenti.' },
     },
   ],

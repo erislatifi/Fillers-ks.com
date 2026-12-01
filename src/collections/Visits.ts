@@ -1,5 +1,5 @@
 import type { AccessResult, CollectionConfig } from 'payload'
-import { hiddenForNonSales, isAdmin, isAdminUser, isAgentUser } from '../access/isAdmin'
+import { hiddenForNonSales, isAdmin, isAgentUser, isSalesUser } from '../access/isAdmin'
 
 // Clinic visits by sales agents, planned and recorded from the tablet app (/agjent).
 // The tablet writes through /agjent/api/sync (server side); in the admin, agents only read theirs.
@@ -15,7 +15,7 @@ export const Visits: CollectionConfig = {
   },
   access: {
     read: ({ req }): AccessResult => {
-      if (isAdminUser(req)) return true
+      if (isSalesUser(req)) return true
       if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
       return false
     },

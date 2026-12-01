@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getPayloadClient } from "@/lib/payload";
 import { PrintButton } from "./PrintButton";
 import { countryName } from "@/lib/countries";
-import { hasAdminRole, isAgentOnly } from "@/access/isAdmin";
+import { hasSalesRole, isAgentOnly } from "@/access/isAdmin";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -32,7 +32,7 @@ export default async function PrintOrderPage({ params, searchParams }: Props) {
   const { user } = await payload.auth({ headers: await headers() });
   if (!user || user.collection !== "users") redirect(`/admin/login?redirect=/print/order/${id}`);
   // Admins print any order; a sales agent only orders credited to them; editors none.
-  const admin = hasAdminRole(user as { collection?: string; roles?: string[] });
+  const admin = hasSalesRole(user as { collection?: string; roles?: string[] });
   const agent = isAgentOnly(user as { collection?: string; roles?: string[] });
   if (!admin && !agent) notFound();
 

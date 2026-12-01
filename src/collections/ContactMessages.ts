@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { hiddenForEditors, isAdmin } from '../access/isAdmin'
+import { hiddenForNonManagers, isAdmin, isSales } from '../access/isAdmin'
 
 // Messages from the public contact form. Created only by the server action (Local API),
 // so REST create stays admin-only and can't be used to spam the inbox.
@@ -9,11 +9,11 @@ export const ContactMessages: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Mesazhet',
-    hidden: hiddenForEditors,
+    hidden: hiddenForNonManagers,
     defaultColumns: ['name', 'clinicName', 'email', 'status', 'createdAt'],
     description: 'Mesazhet nga forma e kontaktit në faqe. Ndrysho statusin kur t’i përgjigjesh.',
   },
-  access: { read: isAdmin, create: isAdmin, update: isAdmin, delete: isAdmin },
+  access: { read: isSales, create: isAdmin, update: isSales, delete: isAdmin },
   fields: [
     {
       name: 'status',
