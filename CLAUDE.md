@@ -49,7 +49,7 @@ Komunikimi me klientin/pronarin (Eris Latifi) bëhet **në shqip** (dialekt gheg
 
 ## Çka mbetet
 
-1. **Domain-i kryesor**: `fillers-ks.com` ende shërben një faqe tjetër ("Ballina - fillers-ks.com", jo ky app). Aplikacioni jeton në `shop-fillers-ks.com`. Lidhja/ndërrimi i domain-it bëhet në hPanel kur klienti është gati — mos e prek pa pëlqimin e tij.
+1. **Domain-i kryesor — LIVE më 2026-12-01**: `fillers-ks.com` shërben këtë app. Në hPanel është "parked domain" te web app-i `shop-fillers-ks.com` (Domains → Add parked domain). DNS-i i fillers-ks.com është te **Cloudflare** (llogaria e klientit): `@` dhe `www` → CNAME `fillers-ks.com.cdn.hstgr.net`, **DNS only** (pa proxy, që Hostinger të japë SSL-në); MX/SPF/DKIM/DMARC e Titan-it mos i prek. WordPress-i i vjetër u kalua te `dazzling-olivedrab-deer-92.hostingersite.com` (backup i plotë te `C:\Users\Lenovo\Desktop\Fillers Backup`). `next.config.ts` ridrejton `www.fillers-ks.com` dhe `shop-fillers-ks.com` → fillers-ks.com, përveç `/agjent` (tabletët e vjetër sinkronizojnë atje; agjentët e instalojnë prapë nga fillers-ks.com/agjent — pastaj mund të hiqet përjashtimi). Domain-i skadon 2026-12-17: rinovimi automatik dështoi (balanca).
 2. **Rrotullo sekretet**: fjalëkalimi i databazës Supabase dhe çelësat S3 u ngjitën në chat gjatë setup-it. Gjenero të rinj (Supabase → Database/Storage S3) dhe përditëso env vars te Hostinger.
 3. **Admin user në prodhim**: `Users` nuk migrohet; konfirmo që ekziston një admin real në `/admin` të prodhimit.
 4. **Pagesa me kartë**: nuk ka gateway (klienti s'ka zgjedhur ofrues). Checkout mbledh kërkesa që ekipi i konfirmon manualisht.

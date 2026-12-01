@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
         destination: "https://fillers-ks.com/:path*",
         permanent: true,
       },
+      // The old test address → the official one. /agjent (tablet app + its sync API) stays reachable
+      // there until every agent has synced and reinstalled the app from fillers-ks.com/agjent.
+      ...["shop-fillers-ks.com", "www.shop-fillers-ks.com"].map((host) => ({
+        source: "/:path((?!agjent|_next).*)",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://fillers-ks.com/:path",
+        permanent: true,
+      })),
       ...legacyRedirects(),
     ];
   },
