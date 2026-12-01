@@ -102,13 +102,14 @@ const PAGES: Record<string, string> = {
   "kategori-produkti/oferta": "/promotions",
 };
 
-const LANG = ":lang(sq|en)";
 
 export function legacyRedirects(): Redirects {
   const rules: Redirects = [];
   const add = (from: string, to: string) => {
-    rules.push({ source: `/${LANG}/${from}`, destination: `/:lang${to}`, permanent: true });
-    rules.push({ source: `/${from}`, destination: `/sq${to}`, permanent: true });
+    // Albanian has no prefix any more (src/i18n/routing.ts), English keeps /en.
+    rules.push({ source: `/sq/${from}`, destination: to || "/", permanent: true });
+    rules.push({ source: `/en/${from}`, destination: `/en${to}`, permanent: true });
+    rules.push({ source: `/${from}`, destination: to || "/", permanent: true });
   };
   for (const [wp, slug] of Object.entries(PRODUCTS)) add(`produkt/${wp}`, `/products/${slug}`);
   for (const [wp, to] of Object.entries(PAGES)) add(wp, to);

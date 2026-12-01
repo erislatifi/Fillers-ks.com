@@ -1,6 +1,6 @@
 import type { Brand, Product } from "@/payload-types";
 import { getSeoContext, absoluteUrl, clip, jsonLd } from "@/lib/seo";
-import type { AppLocale } from "@/i18n/routing";
+import { localePath, type AppLocale } from "@/i18n/routing";
 
 // Structured data (schema.org) — tells Google who the business is and what each product
 // is, so searches for "Fillers Kosovo" or a product name can show the brand panel,
@@ -39,7 +39,7 @@ export async function OrganizationJsonLd({ locale }: { locale: AppLocale }) {
     "@id": `${siteUrl}/#website`,
     name: siteName,
     alternateName: ["Fillers KS", "fillers-ks.com"],
-    url: `${siteUrl}/${locale}`,
+    url: `${siteUrl}${localePath(locale)}`,
     inLanguage: locale,
     publisher: { "@id": `${siteUrl}/#organization` },
   };
@@ -60,7 +60,7 @@ export async function BreadcrumbJsonLd({ locale, items }: { locale: AppLocale; i
           "@type": "ListItem",
           position: i + 1,
           name: c.name,
-          item: `${siteUrl}/${locale}${c.path}`,
+          item: `${siteUrl}${localePath(locale, c.path)}`,
         })),
       }}
     />
@@ -81,7 +81,7 @@ export async function ProductJsonLd({ locale, product }: { locale: AppLocale; pr
   const images = (product.images ?? [])
     .map((m) => (typeof m === "object" && m ? absoluteUrl(siteUrl, m.url) : undefined))
     .filter((u): u is string => !!u);
-  const url = `${siteUrl}/${locale}/products/${product.slug}`;
+  const url = `${siteUrl}${localePath(locale, `/products/${product.slug}`)}`;
   const hasPrice = !product.quoteOnly && (product.price ?? 0) > 0;
 
   return (

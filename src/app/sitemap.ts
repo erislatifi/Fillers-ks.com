@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getPayloadClient, VISIBLE } from "@/lib/payload";
 import { pageHref } from "@/lib/pages";
 import { getSeoContext } from "@/lib/seo";
+import { localePath } from "@/i18n/routing";
 
 // /sitemap.xml — every public page in sq (and en when English is on), with its
 // alternate-language address. Built on each request so new products appear at once.
@@ -35,11 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales = englishEnabled ? (["sq", "en"] as const) : (["sq"] as const);
   const entry = (path: string, priority: number, updatedAt?: string | null): MetadataRoute.Sitemap =>
     locales.map((l) => ({
-      url: `${siteUrl}/${l}${path}`,
+      url: `${siteUrl}${localePath(l, path)}`,
       ...(updatedAt ? { lastModified: new Date(updatedAt) } : {}),
       priority: l === "sq" ? priority : Math.max(0.1, priority - 0.1),
       alternates: {
-        languages: Object.fromEntries(locales.map((x) => [x, `${siteUrl}/${x}${path}`])),
+        languages: Object.fromEntries(locales.map((x) => [x, `${siteUrl}${localePath(x, path)}`])),
       },
     }));
 

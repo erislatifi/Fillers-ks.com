@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "@/i18n/navigation";
-import { routing, type AppLocale } from "@/i18n/routing";
+import { localePath, routing, type AppLocale } from "@/i18n/routing";
 import { getPayloadClient } from "@/lib/payload";
 import { clearCustomerToken, getCurrentCustomer, setCustomerToken } from "@/lib/customerSession";
 import { agentFromReferral } from "@/lib/agents";
@@ -151,7 +151,7 @@ export async function requestPasswordReset(_prev: AccountFormState, form: FormDa
     // disableEmail: Payload only creates the token (valid 1 hour); the email is ours, in the clinic's language.
     const token = await payload.forgotPassword({ collection: "customers", data: { email }, disableEmail: true });
     if (token) {
-      const url = `${await currentOrigin()}/${locale}/account/reset?token=${encodeURIComponent(token)}`;
+      const url = `${await currentOrigin()}${localePath(locale, "/account/reset")}?token=${encodeURIComponent(token)}`;
       after(() => emailPasswordReset(email, url, locale));
     }
   } catch (err) {

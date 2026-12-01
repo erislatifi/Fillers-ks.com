@@ -326,7 +326,7 @@ export interface User {
   fullName?: string | null;
   phone?: string | null;
   /**
-   * Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: fillers-ks.com/sq?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.
+   * Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: fillers-ks.com/?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.
    */
   agentCode?: string | null;
   /**

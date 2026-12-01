@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       ...legacyRedirects(),
+      // Albanian moved from /sq/… to the root (src/i18n/routing.ts) — permanent, so Google moves the ranking.
+      { source: "/sq", destination: "/", permanent: true },
+      { source: "/sq/:path*", destination: "/:path*", permanent: true },
     ];
   },
   images: {

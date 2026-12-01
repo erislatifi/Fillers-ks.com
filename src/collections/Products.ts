@@ -18,6 +18,9 @@ export const Products: CollectionConfig = {
     group: 'Katalogu',
     hidden: hiddenForAgents,
     defaultColumns: ['thumb', 'name', 'brand', 'price', 'stockStatus', 'seoScore', 'visible'],
+    // The whole catalogue on one page, so drag-and-drop works across all products.
+    pagination: { defaultLimit: 500, limits: [50, 100, 200, 500] },
+    components: { beforeListTable: ['./components/admin/SortByBrandButton#SortByBrandButton'] },
     description: 'Çdo produkt që shfaqet në katalog, në faqen e brendit dhe në kërkim. Tërhiqi me dorezën majtas për t’i renditur në Shop.',
   },
   versions: { maxPerDoc: 10 },

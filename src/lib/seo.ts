@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import type { Media, SiteSetting } from "@/payload-types";
 import { getSiteSettings } from "@/lib/payload";
-import type { AppLocale } from "@/i18n/routing";
+import { localePath, type AppLocale } from "@/i18n/routing";
 
 /**
  * The official domain. Google only indexes the site when it is served from this host
@@ -79,9 +79,9 @@ type PageSeo = {
 /** Canonical address, sq/en alternates, share preview and robots for one page. */
 export async function pageMetadata(p: PageSeo): Promise<Metadata> {
   const { settings, siteUrl, siteName, englishEnabled, indexable } = await getSeoContext(p.locale);
-  const url = `${siteUrl}/${p.locale}${p.path}`;
-  const languages: Record<string, string> = { sq: `${siteUrl}/sq${p.path}`, "x-default": `${siteUrl}/sq${p.path}` };
-  if (englishEnabled) languages.en = `${siteUrl}/en${p.path}`;
+  const url = `${siteUrl}${localePath(p.locale, p.path)}`;
+  const languages: Record<string, string> = { sq: `${siteUrl}${localePath("sq", p.path)}`, "x-default": `${siteUrl}${localePath("sq", p.path)}` };
+  if (englishEnabled) languages.en = `${siteUrl}${localePath("en", p.path)}`;
 
   const imageSrc =
     typeof p.image === "string"

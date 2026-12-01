@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { PageHero } from "@/components/PageHero";
 import { ProductCard } from "@/components/ProductCard";
 import { getProducts, getCategories, getBrands } from "@/lib/payload";
-import type { AppLocale } from "@/i18n/routing";
+import { localePath, type AppLocale } from "@/i18n/routing";
 import type { Product } from "@/payload-types";
 import { staticPageMetadata } from "@/lib/seo";
 
@@ -128,7 +128,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
           </aside>
 
           <div className="min-w-0">
-            <form action={`/${locale}/catalog`} method="get" role="search" className="mb-5 flex gap-2">
+            <form action={localePath(locale, "/catalog")} method="get" role="search" className="mb-5 flex gap-2">
               {filter && <input type="hidden" name="filter" value={filter} />}
               {category && <input type="hidden" name="category" value={category} />}
               {brand && <input type="hidden" name="brand" value={brand} />}

@@ -218,7 +218,7 @@ async function AgentDashboard({ payload, user }: { payload: Payload; user: Typed
           <p className="fk-note">
             Ndaje këtë lidhje me klinikat — porositë që bëhen pas saj të llogariten ty:
             <br />
-            <strong>https://fillers-ks.com/sq?ref={u.agentCode}</strong>
+            <strong>https://fillers-ks.com/?ref={u.agentCode}</strong>
           </p>
         </Card>
       )}
@@ -352,7 +352,7 @@ export async function Dashboard({ payload, user }: { payload: Payload; user?: Ty
           <p className="fk-dash__sub">Ja çka po ndodh sot me Fillers Kosovo.</p>
         </div>
         <div className="fk-dash__cta">
-          <a href="/sq" target="_blank" rel="noreferrer" className="fk-btn fk-btn--ghost">
+          <a href="/" target="_blank" rel="noreferrer" className="fk-btn fk-btn--ghost">
             Shiko faqen <Ico name="arrow" />
           </a>
           <Link href="/admin/collections/products/create" className="fk-btn fk-btn--primary">

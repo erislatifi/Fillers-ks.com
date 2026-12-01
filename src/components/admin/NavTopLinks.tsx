@@ -96,7 +96,7 @@ export function NavTopLinks({
         </NavGroupLinks>
       )}
 
-      <a href="/sq" target="_blank" rel="noreferrer" id="nav-view-site" className="nav__link">
+      <a href="/" target="_blank" rel="noreferrer" id="nav-view-site" className="nav__link">
         <span className="nav__link-label">Shiko faqen live</span>
       </a>
     </div>
