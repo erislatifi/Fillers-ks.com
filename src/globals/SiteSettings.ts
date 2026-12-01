@@ -534,7 +534,7 @@ export const SiteSettings: GlobalConfig = {
                   name: 'siteUrl',
                   type: 'text',
                   label: 'Adresa kryesore e faqes',
-                  admin: { description: 'P.sh. https://shop-fillers-ks.com. Ndërroje kur kalon në domain-in tjetër — Google e merr si adresë zyrtare.' },
+                  admin: { description: 'P.sh. https://fillers-ks.com (bosh = fillers-ks.com) — Google e merr si adresë zyrtare.' },
                 },
               ],
             },

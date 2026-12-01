@@ -82,7 +82,7 @@ export const Users: CollectionConfig = {
               },
               admin: {
                 description:
-                  'Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: shop-fillers-ks.com/sq?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.',
+                  'Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: fillers-ks.com/sq?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.',
               },
             },
             {

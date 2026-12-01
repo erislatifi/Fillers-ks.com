@@ -28,6 +28,7 @@ import { Homepage } from './globals/Homepage'
 import { SiteTexts } from './globals/SiteTexts'
 import { Navigation } from './globals/Navigation'
 import { adminTranslationsSq } from './i18n/adminTranslations'
+import { fkEmailAdapter } from './lib/emailAdapter'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -71,6 +72,8 @@ const plugins: Plugin[] = [
 ]
 
 export default buildConfig({
+  // Payload's own emails (admin "Forgot password") use the SMTP from Cilësimet e faqes → Email-i.
+  email: fkEmailAdapter,
   admin: {
     user: Users.slug,
     theme: 'light',

@@ -326,7 +326,7 @@ export interface User {
   fullName?: string | null;
   phone?: string | null;
   /**
-   * Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: shop-fillers-ks.com/sq?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.
+   * Vetëm shkronja/numra, p.sh. ARBEN. Lidhja personale: fillers-ks.com/sq?ref=ARBEN — kush porosit pas saj i shkon këtij agjenti.
    */
   agentCode?: string | null;
   /**
@@ -2160,7 +2160,7 @@ export interface SiteSetting {
    */
   seoSiteName?: string | null;
   /**
-   * P.sh. https://shop-fillers-ks.com. Ndërroje kur kalon në domain-in tjetër — Google e merr si adresë zyrtare.
+   * P.sh. https://fillers-ks.com (bosh = fillers-ks.com) — Google e merr si adresë zyrtare.
    */
   siteUrl?: string | null;
   /**

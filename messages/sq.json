@@ -180,7 +180,7 @@
     "registerLink": "Regjistrohu këtu",
     "haveAccount": "Ke llogari?",
     "loginLink": "Hyr këtu",
-    "forgotPassword": "Ke harruar fjalëkalimin? Na kontakto dhe e rivendosim.",
+    "forgotPassword": "Ke harruar fjalëkalimin?",
     "professionalNotice": "Vetëm për profesionistë të licencuar mjekësorë dhe klinika të certifikuara.",
     "welcome": "Mirë se vjen, {name}",
     "logout": "Dil",
@@ -214,9 +214,20 @@
       "locked": "Shumë tentime të gabuara. Provo përsëri pas 15 minutash.",
       "wrong-password": "Fjalëkalimi aktual është i gabuar.",
       "session-expired": "Sesioni skadoi. Hyr përsëri.",
-      "server-error": "Diçka shkoi keq. Provo përsëri ose na kontakto."
+      "server-error": "Diçka shkoi keq. Provo përsëri ose na kontakto.",
+      "reset-invalid": "Lidhja ka skaduar ose është përdorur tashmë. Kërko një të re."
     },
-    "tracking": "Gjurmimi"
+    "tracking": "Gjurmimi",
+    "forgotTitle": "Rivendos fjalëkalimin",
+    "forgotDescription": "Shkruaj email-in e llogarisë dhe të dërgojmë një lidhje për fjalëkalim të ri.",
+    "forgotSend": "Dërgo lidhjen",
+    "forgotSending": "Duke dërguar…",
+    "forgotSentTitle": "Kontrollo email-in",
+    "forgotSentText": "Nëse ky email ka llogari, sapo të dërguam një lidhje për fjalëkalim të ri. Lidhja vlen 1 orë — kontrollo edhe Spam. S’të erdhi? Na kontakto.",
+    "resetTitle": "Zgjidh fjalëkalimin e ri",
+    "resetDescription": "Pas ruajtjes hyn automatikisht në llogari.",
+    "resetSave": "Ruaj fjalëkalimin dhe hyr",
+    "forgotAgain": "Kërko një lidhje të re"
   },
   "checkout": {
     "title": "Përfundo Porosinë",

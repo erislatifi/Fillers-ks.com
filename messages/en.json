@@ -180,7 +180,7 @@
     "registerLink": "Register here",
     "haveAccount": "Already have an account?",
     "loginLink": "Sign in here",
-    "forgotPassword": "Forgot your password? Contact us and we'll reset it.",
+    "forgotPassword": "Forgot your password?",
     "professionalNotice": "For licensed medical professionals and certified clinics only.",
     "welcome": "Welcome, {name}",
     "logout": "Sign out",
@@ -214,9 +214,20 @@
       "locked": "Too many failed attempts. Try again in 15 minutes.",
       "wrong-password": "Your current password is incorrect.",
       "session-expired": "Your session expired. Please sign in again.",
-      "server-error": "Something went wrong. Please try again or contact us."
+      "server-error": "Something went wrong. Please try again or contact us.",
+      "reset-invalid": "This link has expired or was already used. Request a new one."
     },
-    "tracking": "Tracking"
+    "tracking": "Tracking",
+    "forgotTitle": "Reset your password",
+    "forgotDescription": "Enter your account email and we will send you a link to choose a new password.",
+    "forgotSend": "Send the link",
+    "forgotSending": "Sending…",
+    "forgotSentTitle": "Check your email",
+    "forgotSentText": "If this email has an account, we just sent a link to choose a new password. It is valid for 1 hour — check Spam too. Nothing arrived? Contact us.",
+    "resetTitle": "Choose a new password",
+    "resetDescription": "After saving you are logged in automatically.",
+    "resetSave": "Save password and log in",
+    "forgotAgain": "Request a new link"
   },
   "checkout": {
     "title": "Complete Your Order",

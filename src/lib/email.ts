@@ -1,4 +1,5 @@
-import nodemailer from "nodemailer";
+import type nodemailer from "nodemailer";
+import { smtpFrom } from "@/lib/smtp";
 import { getPayloadClient } from "@/lib/payload";
 import type { ContactMessage, Order, SiteSetting } from "@/payload-types";
 import { NO_EMAIL_DOMAIN } from "@/lib/agentApp/server";
@@ -14,17 +15,12 @@ async function mailer(): Promise<Mailer | null> {
   const payload = await getPayloadClient();
   // Local API reads with overrideAccess, so the admin-only password is included.
   const s = await payload.findGlobal({ slug: "site-settings", locale: "sq" });
-  const env = process.env;
-  const host = s.smtpHost?.trim() || env.SMTP_HOST;
-  const port = Number(s.smtpPort || env.SMTP_PORT || 465);
-  const user = s.smtpUser?.trim() || env.SMTP_USER;
-  const pass = s.smtpPass || env.SMTP_PASS;
-  if (!host || !user || !pass) return null;
-  const name = s.emailFromName?.trim() || "Fillers Kosovo";
+  const smtp = smtpFrom(s);
+  if (!smtp) return null;
   return {
-    transporter: nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } }),
-    from: env.ORDER_EMAIL_FROM && !s.smtpUser ? env.ORDER_EMAIL_FROM : `"${name.replace(/"/g, "")}" <${user}>`,
-    inbox: s.orderNotificationEmail || s.contactEmail || env.ORDER_EMAIL_TO || null,
+    transporter: smtp.transporter,
+    from: smtp.from,
+    inbox: s.orderNotificationEmail || s.contactEmail || process.env.ORDER_EMAIL_TO || null,
     settings: s,
   };
 }
@@ -139,5 +135,39 @@ export async function emailContactMessage(msg: Pick<ContactMessage, "name" | "cl
     `Mesazh i ri nga ${msg.name}${msg.clinicName ? ` (${msg.clinicName})` : ""}`,
     `${msg.message}\n\n— ${msg.name}, ${msg.email}${msg.phone ? `, ${msg.phone}` : ""}`,
     msg.email,
+  );
+}
+
+/** "Kam harruar fjalëkalimin" for a clinic: the link to choose a new password (valid 1 hour). */
+export async function emailPasswordReset(to: string, url: string, locale: "sq" | "en") {
+  const m = await mailer();
+  if (!m) {
+    console.warn("Password reset email not sent: SMTP is not set in Cilësimet e faqes → Email-i");
+    return;
+  }
+  const sq = locale === "sq";
+  await send(
+    m,
+    to,
+    sq ? "Rivendos fjalëkalimin — Fillers Kosovo" : "Reset your password — Fillers Kosovo",
+    sq
+      ? `Përshëndetje,
+
+Kërkuat të rivendosni fjalëkalimin e llogarisë suaj. Klikoni lidhjen për të zgjedhur një fjalëkalim të ri (vlen 1 orë):
+
+${url}
+
+Nëse s'e keni kërkuar ju, injorojeni këtë email — fjalëkalimi mbetet i njëjtë.
+
+Fillers Kosovo`
+      : `Hello,
+
+You asked to reset your account password. Open this link to choose a new one (valid for 1 hour):
+
+${url}
+
+If you didn't ask for this, ignore this email — your password stays the same.
+
+Fillers Kosovo`,
   );
 }

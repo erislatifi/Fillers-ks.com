@@ -218,7 +218,7 @@ async function AgentDashboard({ payload, user }: { payload: Payload; user: Typed
           <p className="fk-note">
             Ndaje këtë lidhje me klinikat — porositë që bëhen pas saj të llogariten ty:
             <br />
-            <strong>https://shop-fillers-ks.com/sq?ref={u.agentCode}</strong>
+            <strong>https://fillers-ks.com/sq?ref={u.agentCode}</strong>
           </p>
         </Card>
       )}

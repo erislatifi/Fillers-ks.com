@@ -8,6 +8,8 @@ import { ArrowRightIcon, CheckCircleIcon } from "@/components/icons";
 import {
   loginCustomer,
   registerCustomer,
+  requestPasswordReset,
+  resetCustomerPassword,
   updateCustomerProfile,
   type AccountFormState,
 } from "@/app/(frontend)/[locale]/account/actions";
@@ -90,7 +92,75 @@ export function LoginForm() {
           {t("registerLink")}
         </Link>
       </p>
-      <p className="text-[12px] text-ink-faint">{t("forgotPassword")}</p>
+      <p className="text-[13px] text-ink-soft">
+        <Link href="/account/forgot" className="font-medium text-accent-deep underline">
+          {t("forgotPassword")}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+/** "Kam harruar fjalëkalimin" — asks for the email and sends the reset link. */
+export function ForgotPasswordForm() {
+  const t = useTranslations("account");
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(requestPasswordReset, null);
+
+  if (state?.saved) {
+    return (
+      <div className="rounded-2xl border border-line bg-mist p-8 text-center">
+        <CheckCircleIcon className="mx-auto h-10 w-10 text-accent" />
+        <p className="mt-4 font-display text-xl text-ink">{t("forgotSentTitle")}</p>
+        <p className="mt-2 text-[14px] text-ink-soft">{t("forgotSentText")}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={action} className="grid gap-5">
+      <input type="hidden" name="locale" value={locale} />
+      <Field name="email" type="email" label={t("email")} required autoComplete="email" />
+      <FormError state={state} />
+      <div>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? t("forgotSending") : t("forgotSend")}
+        </Button>
+      </div>
+      <p className="text-[13px] text-ink-soft">
+        <Link href="/account" className="font-medium text-accent-deep underline">
+          {t("loginLink")}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+/** The page the emailed link opens: choose a new password, then you're logged in. */
+export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useTranslations("account");
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(resetCustomerPassword, null);
+
+  return (
+    <form action={action} className="grid gap-5">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="token" value={token} />
+      <Field name="password" type="password" label={t("newPassword")} required autoComplete="new-password" hint={t("passwordHint")} />
+      <Field name="passwordConfirm" type="password" label={t("passwordConfirm")} required autoComplete="new-password" />
+      <FormError state={state} />
+      {state?.error === "reset-invalid" && (
+        <p className="text-[13px] text-ink-soft">
+          <Link href="/account/forgot" className="font-medium text-accent-deep underline">
+            {t("forgotAgain")}
+          </Link>
+        </p>
+      )}
+      <div>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? t("saving") : t("resetSave")}
+        </Button>
+      </div>
     </form>
   );
 }

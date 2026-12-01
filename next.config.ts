@@ -8,7 +8,16 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   // Old WordPress addresses on fillers-ks.com → the new pages (keeps their Google ranking).
   async redirects() {
-    return legacyRedirects();
+    return [
+      // www.fillers-ks.com → fillers-ks.com (one address for Google and for logins/carts).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.fillers-ks.com" }],
+        destination: "https://fillers-ks.com/:path*",
+        permanent: true,
+      },
+      ...legacyRedirects(),
+    ];
   },
   images: {
     remotePatterns: [

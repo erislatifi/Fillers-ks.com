@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getPayloadClient } from "@/lib/payload";
 import { clearCustomerToken, getCurrentCustomer, setCustomerToken } from "@/lib/customerSession";
 import { agentFromReferral } from "@/lib/agents";
+import { emailPasswordReset } from "@/lib/email";
 
 export type AccountFormState = { error?: string; saved?: boolean } | null;
 
@@ -126,4 +129,54 @@ export async function updateCustomerProfile(_prev: AccountFormState, form: FormD
   // Re-render the account page so the form's default values show what was just saved.
   revalidatePath("/[locale]/account", "page");
   return { saved: true };
+}
+
+const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/** The address the visitor is on (shop-fillers-ks.com now, fillers-ks.com after the switch). */
+async function currentOrigin() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host")?.split(",")[0]?.trim() || h.get("host") || "fillers-ks.com";
+  const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+/** "Kam harruar fjalëkalimin": emails a reset link. Always answers the same, so nobody can probe which emails exist. */
+export async function requestPasswordReset(_prev: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const email = field(form, "email").toLowerCase();
+  if (!looksLikeEmail(email)) return { error: "missing-fields" };
+  const locale = localeFrom(form);
+  try {
+    const payload = await getPayloadClient();
+    // disableEmail: Payload only creates the token (valid 1 hour); the email is ours, in the clinic's language.
+    const token = await payload.forgotPassword({ collection: "customers", data: { email }, disableEmail: true });
+    if (token) {
+      const url = `${await currentOrigin()}/${locale}/account/reset?token=${encodeURIComponent(token)}`;
+      after(() => emailPasswordReset(email, url, locale));
+    }
+  } catch (err) {
+    console.error("requestPasswordReset failed", err);
+  }
+  return { saved: true };
+}
+
+/** Sets the new password from the emailed link and logs the clinic in. */
+export async function resetCustomerPassword(_prev: AccountFormState, form: FormData): Promise<AccountFormState> {
+  const token = field(form, "token");
+  const password = String(form.get("password") ?? "");
+  if (!token) return { error: "reset-invalid" };
+  if (password.length < MIN_PASSWORD) return { error: "password-short" };
+  if (password !== String(form.get("passwordConfirm") ?? "")) return { error: "password-mismatch" };
+
+  try {
+    const payload = await getPayloadClient();
+    const result = await payload.resetPassword({ collection: "customers", data: { token, password }, overrideAccess: true });
+    if (result.token) await setCustomerToken(result.token);
+  } catch (err) {
+    console.error("resetCustomerPassword failed", err);
+    return { error: "reset-invalid" };
+  }
+
+  redirect({ href: "/account", locale: localeFrom(form) });
+  return null;
 }
