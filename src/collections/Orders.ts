@@ -27,8 +27,9 @@ export const Orders: CollectionConfig = {
     description: 'Kërkesat që dërgojnë klinikat nga shporta. Hapi një porosi për ta konfirmuar dhe për të ndryshuar statusin.',
   },
   access: {
-    // Checkout submits orders without being logged in.
-    create: () => true,
+    // Orders are created only by server code (checkout action, agent tablet sync) through the Local API,
+    // which skips this check. Closing it here stops anyone from POSTing fake orders to /api/orders.
+    create: () => false,
     // Order contents include clinic contact details — staff see all, a customer only their own.
     read: ({ req }): AccessResult => {
       if (isSalesUser(req)) return true

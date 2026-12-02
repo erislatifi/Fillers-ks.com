@@ -30,7 +30,9 @@ export const Customers: CollectionConfig = {
   },
   access: {
     admin: () => false,
-    create: () => true,
+    // Sign-up (registerCustomer) and the agent tablet create clinics through the Local API, which skips
+    // this check; closing it stops direct POSTs to /api/customers (e.g. self-assigning an agent).
+    create: () => false,
     read: adminOrSelf,
     update: ({ req }) => (isAgentUser(req) ? false : adminOrSelf({ req })),
     delete: isAdmin,

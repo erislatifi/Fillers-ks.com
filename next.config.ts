@@ -5,7 +5,20 @@ import { legacyRedirects } from "./src/lib/wordpress/legacyRedirects";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), geolocation=(self)" },
+];
+
 const nextConfig: NextConfig = {
+  // Don't advertise "Next.js" in every response.
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // Old WordPress addresses on fillers-ks.com → the new pages (keeps their Google ranking).
   async redirects() {
     return [
