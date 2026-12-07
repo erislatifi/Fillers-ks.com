@@ -1,5 +1,5 @@
 import type { AccessResult, CollectionConfig } from 'payload'
-import { hiddenForNonSales, isAdmin, isAgentUser, isSalesUser } from '../access/isAdmin'
+import { hiddenForNonManagers, isAdmin, isSalesUser } from '../access/isAdmin'
 
 // GPS points from the agents' tablets: every 15 minutes while the app is open, plus at the
 // start and end of each visit. Written by /agjent/api/sync; read-only in the admin.
@@ -9,14 +9,14 @@ export const AgentLocations: CollectionConfig = {
   admin: {
     useAsTitle: 'recordedAt',
     group: 'Agjentët',
-    hidden: hiddenForNonSales,
+    // Only the office (admin, manager) sees where agents have been — not the agents themselves.
+    hidden: hiddenForNonManagers,
     defaultColumns: ['agent', 'recordedAt', 'kind', 'mapLink'],
     description: 'Ku kanë qenë agjentët (GPS nga tableti, çdo 15 minuta kur aplikacioni është i hapur).',
   },
   access: {
     read: ({ req }): AccessResult => {
       if (isSalesUser(req)) return true
-      if (isAgentUser(req)) return { agent: { equals: req.user!.id } }
       return false
     },
     create: isAdmin,

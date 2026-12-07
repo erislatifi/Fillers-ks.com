@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Payload, TypedUser } from "payload";
 import { hasAdminRole, hasSalesRole, isAgentOnly } from "../../access/isAdmin";
-import { buildCommissionReport, currentMonth } from "../../lib/commissionReport";
+import { buildAgentStats, isPeriod, PERIODS, type PeriodKey } from "../../lib/agentStats";
 
 const TZ = "Europe/Belgrade";
 const DAY = 86_400_000;
@@ -187,12 +187,19 @@ function EditorDashboard() {
   );
 }
 
-/** Sales agents: this month's numbers, their referral link and the full report. */
-async function AgentDashboard({ payload, user }: { payload: Payload; user: TypedUser }) {
+const MONTHS_SQ = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
+const monthLabel = (key: string) => `${MONTHS_SQ[Number(key.slice(5, 7)) - 1]} ${key.slice(2, 4)}`;
+
+/** Sales agents: their own clinics, cities, products and commission, for a chosen period. */
+async function AgentDashboard({ payload, user, period }: { payload: Payload; user: TypedUser; period: PeriodKey }) {
   const u = user as unknown as { id: number; agentCode?: string | null; fullName?: string | null };
-  const [report] = await buildCommissionReport(payload, currentMonth(), u.id);
-  const totals = report?.totals ?? { orders: 0, sales: 0, commission: 0 };
-  const money = (n: number) => `€${n.toFixed(2)}`;
+  const stats = await buildAgentStats(payload, u.id, period);
+  const money = (n: number) => `€${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const periodLabel = PERIODS.find((p) => p.key === period)!.label.toLowerCase();
+  const maxMonth = Math.max(1, ...stats.months.map((m) => m.sales));
+  const statusRows = (Object.keys(STATUS) as StatusKey[]).map((key) => ({ key, count: stats.statusCounts[key] ?? 0 }));
+  const statusTotal = statusRows.reduce((s, r) => s + r.count, 0);
+
   return (
     <div className="fk-dash">
       <header className="fk-dash__head">
@@ -201,19 +208,185 @@ async function AgentDashboard({ payload, user }: { payload: Payload; user: Typed
             {greeting()}
             {u.fullName ? `, ${u.fullName}` : ""}
           </h1>
-          <p className="fk-dash__sub">Shitjet dhe komisioni yt këtë muaj.</p>
+          <p className="fk-dash__sub">Shitjet, klinikat dhe komisioni yt — {periodLabel}.</p>
         </div>
         <div className="fk-dash__cta">
           <Link href="/admin/komisionet" className="fk-btn">
-            Raporti i plotë
+            Raporti mujor
           </Link>
         </div>
       </header>
+
+      <nav className="fk-otabs fk-periods" aria-label="Periudha">
+        {PERIODS.map((p) => (
+          <Link key={p.key} href={`/admin?periudha=${p.key}`} className={`fk-otab${p.key === period ? " fk-otab--active" : ""}`}>
+            {p.label}
+          </Link>
+        ))}
+      </nav>
+
       <div className="fk-kpis">
-        <Kpi label="Porosi këtë muaj" value={totals.orders} icon="receipt" />
-        <Kpi label="Shitjet" value={money(totals.sales)} icon="euro" tone="teal" />
-        <Kpi label="Komisioni" value={money(totals.commission)} icon="star" tone="pink" />
+        <Kpi label="Porosi" value={stats.totals.orders} icon="receipt" note={`${stats.sources.tablet} nga tableti · ${stats.sources.website} nga faqja`} />
+        <Kpi label="Shitjet" value={money(stats.totals.sales)} icon="euro" tone="teal" note={`Mesatarja ${money(stats.totals.avgOrder)} për porosi`} />
+        <Kpi label="Komisioni i fituar" value={money(stats.totals.commission)} icon="star" tone="pink" note="Nga porositë që numërohen" />
+        <Kpi label="Klinika që blenë" value={stats.totals.clinics} icon="users" tone="amber" />
       </div>
+
+      <div className="fk-grid fk-grid--three">
+        <Card title="Pagesat e komisionit">
+          <ul className="fk-pay">
+            <li>
+              <span>Fituar gjithsej</span>
+              <b>{money(stats.payments.earned)}</b>
+            </li>
+            <li>
+              <span>Paguar</span>
+              <b className="is-green">{money(stats.payments.paid)}</b>
+            </li>
+            <li className="fk-pay__owed">
+              <span>Pa paguar ende</span>
+              <b>{money(stats.payments.owed)}</b>
+            </li>
+          </ul>
+          {stats.payments.recent.length > 0 ? (
+            <ul className="fk-pay-list">
+              {stats.payments.recent.map((p, i) => (
+                <li key={i}>
+                  <span>
+                    {monthLabel(p.month)} · paguar më {shortDate(new Date(p.paidAt))}
+                  </span>
+                  <b>{money(p.amount)}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="fk-empty">Ende s’ka pagesa të regjistruara.</p>
+          )}
+        </Card>
+
+        <Card title="6 muajt e fundit">
+          <ul className="fk-bars">
+            {stats.months.map((m) => (
+              <li key={m.key}>
+                <div className="fk-bars__row">
+                  <span className="fk-bars__name">{monthLabel(m.key)}</span>
+                  <span className="fk-bars__value">
+                    {money(m.sales)}
+                    <small> · kom. {money(m.commission)}</small>
+                  </span>
+                </div>
+                <div className="fk-bars__track">
+                  <div className="fk-bars__fill" style={{ width: `${m.sales ? Math.max(3, (m.sales / maxMonth) * 100) : 0}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card title="Porositë sipas statusit">
+          {statusTotal > 0 ? (
+            <ul className="fk-legend">
+              {statusRows.map((s) => (
+                <li key={s.key}>
+                  <i className={`fk-dot fk-dot--${STATUS[s.key].tone}`} />
+                  <span>{STATUS[s.key].label}</span>
+                  <b>{s.count}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="fk-empty">S’ka porosi në këtë periudhë.</p>
+          )}
+        </Card>
+      </div>
+
+      <div className="fk-grid fk-grid--three">
+        <Card title="Klinikat që blejnë më shumë">
+          {stats.clinics.length > 0 ? (
+            <div className="fk-table-wrap">
+              <table className="fk-table">
+                <thead>
+                  <tr>
+                    <th>Klinika</th>
+                    <th className="is-num">Porosi</th>
+                    <th className="is-num">Shitjet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.clinics.map((c) => (
+                    <tr key={c.name}>
+                      <td>
+                        <span className="fk-cell-main">{c.name}</span>
+                        {c.extra && <span className="fk-cell-sub">E fundit: {shortDate(new Date(c.extra))}</span>}
+                      </td>
+                      <td className="is-num">{c.orders}</td>
+                      <td className="is-num">{money(c.sales)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="fk-empty">S’ka porosi në këtë periudhë.</p>
+          )}
+        </Card>
+
+        <Card title="Qytetet">
+          <BarList rows={stats.cities.map((c) => ({ name: `${c.name} (${c.orders})`, value: c.sales }))} format={money} empty="S’ka porosi në këtë periudhë." />
+        </Card>
+
+        <Card title="Produktet më të shitura">
+          <BarList
+            rows={stats.products.map((p) => ({ name: `${p.name} × ${p.quantity}`, value: p.sales }))}
+            format={money}
+            empty="S’ka porosi në këtë periudhë."
+          />
+        </Card>
+      </div>
+
+      <Card title="Porositë e fundita" action={{ href: "/admin/collections/orders", label: "Të gjitha" }}>
+        {stats.recent.length > 0 ? (
+          <div className="fk-table-wrap">
+            <table className="fk-table">
+              <thead>
+                <tr>
+                  <th>Porosia</th>
+                  <th>Klinika</th>
+                  <th>Data</th>
+                  <th>Statusi</th>
+                  <th className="is-num">Totali</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recent.map((o) => {
+                  const st = STATUS[o.status as StatusKey] ?? STATUS.pending;
+                  return (
+                    <tr key={o.id}>
+                      <td>
+                        <Link href={`/admin/collections/orders/${o.id}`} className="fk-link fk-link--strong">
+                          {o.orderNumber}
+                        </Link>
+                      </td>
+                      <td>
+                        <span className="fk-cell-main">{o.clinic}</span>
+                        <span className="fk-cell-sub">{o.city}</span>
+                      </td>
+                      <td>{shortDate(new Date(o.date))}</td>
+                      <td>
+                        <span className={`fk-pill fk-pill--${st.tone}`}>{st.label}</span>
+                      </td>
+                      <td className="is-num">{money(o.sales)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="fk-empty">S’ka porosi në këtë periudhë.</p>
+        )}
+      </Card>
+
       {u.agentCode && (
         <Card title="Lidhja jote personale">
           <p className="fk-note">
@@ -227,8 +400,19 @@ async function AgentDashboard({ payload, user }: { payload: Payload; user: Typed
   );
 }
 
-export async function Dashboard({ payload, user }: { payload: Payload; user?: TypedUser }) {
-  if (user && isAgentOnly(user as { collection?: string; roles?: string[] })) return <AgentDashboard payload={payload} user={user} />;
+export async function Dashboard({
+  payload,
+  user,
+  searchParams,
+}: {
+  payload: Payload;
+  user?: TypedUser;
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
+  if (user && isAgentOnly(user as { collection?: string; roles?: string[] })) {
+    const p = searchParams?.periudha;
+    return <AgentDashboard payload={payload} user={user} period={isPeriod(p) ? p : "month"} />;
+  }
   if (!hasSalesRole(user as { collection?: string; roles?: string[] } | undefined)) return <EditorDashboard />;
   const [products, brands, categories, ordersRes, testimonials, articles, promotions] = await Promise.all([
     payload.find({ collection: "products", limit: 1000, depth: 0 }),

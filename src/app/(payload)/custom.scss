@@ -1587,3 +1587,57 @@ a.nav__link:hover {
     color: var(--fk-faint);
   }
 }
+
+/* ---------- Agent dashboard ---------- */
+.fk-periods {
+  margin: -6px 0 18px;
+}
+.fk-pay {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    color: var(--fk-muted);
+  }
+  b {
+    font-size: 18px;
+    color: var(--fk-text);
+  }
+  .is-green {
+    color: var(--fk-green);
+  }
+}
+.fk-pay__owed {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdf0cf;
+  b {
+    color: #8f5c00 !important;
+  }
+}
+.fk-pay-list {
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--fk-line);
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--fk-muted);
+  }
+  b {
+    color: var(--fk-text);
+  }
+}
+.fk-bars__value small {
+  font-weight: 500;
+  color: var(--fk-faint);
+}
