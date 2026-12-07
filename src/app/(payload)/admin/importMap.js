@@ -1,4 +1,8 @@
+import { OrderPrintCell as OrderPrintCell_1864fe255d1b6002c73c2cf1b10f97e9 } from '../../../components/admin/OrderListTools'
 import { OrderPrintButtons as OrderPrintButtons_e7bec9983e50ee9cc6ed0f4179a15ff8 } from '../../../components/admin/OrderPrintButtons'
+import { OrderStatusCell as OrderStatusCell_1864fe255d1b6002c73c2cf1b10f97e9 } from '../../../components/admin/OrderListTools'
+import { OrderAgentCell as OrderAgentCell_1864fe255d1b6002c73c2cf1b10f97e9 } from '../../../components/admin/OrderListTools'
+import { OrderQuickBar as OrderQuickBar_1864fe255d1b6002c73c2cf1b10f97e9 } from '../../../components/admin/OrderListTools'
 import { MapLink as MapLink_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
 import { MapLinkCell as MapLinkCell_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
 import { SeoChecklist as SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
@@ -50,7 +54,11 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./components/admin/OrderListTools#OrderPrintCell": OrderPrintCell_1864fe255d1b6002c73c2cf1b10f97e9,
   "./components/admin/OrderPrintButtons#OrderPrintButtons": OrderPrintButtons_e7bec9983e50ee9cc6ed0f4179a15ff8,
+  "./components/admin/OrderListTools#OrderStatusCell": OrderStatusCell_1864fe255d1b6002c73c2cf1b10f97e9,
+  "./components/admin/OrderListTools#OrderAgentCell": OrderAgentCell_1864fe255d1b6002c73c2cf1b10f97e9,
+  "./components/admin/OrderListTools#OrderQuickBar": OrderQuickBar_1864fe255d1b6002c73c2cf1b10f97e9,
   "./components/admin/MapLink#MapLink": MapLink_90a69178f2700727dad211b20bdde887,
   "./components/admin/MapLink#MapLinkCell": MapLinkCell_90a69178f2700727dad211b20bdde887,
   "./components/admin/ProductAdmin#SeoChecklist": SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb,

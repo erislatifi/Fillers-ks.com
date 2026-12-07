@@ -127,6 +127,7 @@ export async function buildCommissionReport(payload: Payload, month: string, age
 export const STATUS_LABELS: Record<string, string> = {
   pending: "Në pritje",
   confirmed: "Konfirmuar",
+  ready: "Gati",
   fulfilled: "Dorëzuar",
   cancelled: "Anuluar",
 };

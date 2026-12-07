@@ -23,7 +23,11 @@ export const Orders: CollectionConfig = {
     useAsTitle: 'orderNumber',
     group: 'Shitjet',
     hidden: hiddenForNonSales,
-    defaultColumns: ['orderNumber', 'clinicName', 'status', 'deliveryMethod', 'paymentMethod', 'total', 'createdAt'],
+    defaultColumns: ['orderNumber', 'clinicName', 'status', 'agent', 'total', 'printActions', 'deliveryMethod', 'paymentMethod', 'createdAt'],
+    components: {
+      // Status tabs with counts + big buttons to move the ticked orders to a status at once.
+      beforeListTable: ['./components/admin/OrderListTools#OrderQuickBar'],
+    },
     description: 'Kërkesat që dërgojnë klinikat nga shporta. Hapi një porosi për ta konfirmuar dhe për të ndryshuar statusin.',
   },
   access: {
@@ -61,6 +65,13 @@ export const Orders: CollectionConfig = {
   },
   fields: [
     {
+      // List column only: "Fatura" / "Paketimi" links on every row.
+      name: 'printActions',
+      type: 'ui',
+      label: 'Printo',
+      admin: { components: { Field: false, Cell: './components/admin/OrderListTools#OrderPrintCell' } },
+    },
+    {
       name: 'printButtons',
       type: 'ui',
       admin: { position: 'sidebar', components: { Field: './components/admin/OrderPrintButtons#OrderPrintButtons' } },
@@ -82,10 +93,15 @@ export const Orders: CollectionConfig = {
       type: 'select',
       defaultValue: 'pending',
       label: 'Statusi',
-      admin: { position: 'sidebar', description: 'Ndryshoje sapo ta konfirmosh ose ta dorëzosh porosinë.' },
+      admin: {
+        position: 'sidebar',
+        description: 'Në pritje → Konfirmuar → Gati (e paketuar, pret marrjen/korrierin) → Dorëzuar.',
+        components: { Cell: './components/admin/OrderListTools#OrderStatusCell' },
+      },
       options: [
         { label: 'Në pritje', value: 'pending' },
         { label: 'Konfirmuar', value: 'confirmed' },
+        { label: 'Gati', value: 'ready' },
         { label: 'Dorëzuar', value: 'fulfilled' },
         { label: 'Anuluar', value: 'cancelled' },
       ],
@@ -204,7 +220,11 @@ export const Orders: CollectionConfig = {
       label: 'Agjenti i shitjes',
       filterOptions: { roles: { in: ['agent'] } },
       access: { read: panelOnly, update: ({ req }) => isSalesUser(req), create: ({ req }) => isSalesUser(req) },
-      admin: { position: 'sidebar', description: 'Kujt i llogaritet komisioni për këtë porosi.' },
+      admin: {
+        position: 'sidebar',
+        description: 'Kujt i llogaritet komisioni për këtë porosi.',
+        components: { Cell: './components/admin/OrderListTools#OrderAgentCell' },
+      },
     },
     {
       name: 'commissionTotal',
@@ -295,6 +315,7 @@ export const Orders: CollectionConfig = {
                   options: [
                     { label: 'Në pritje', value: 'pending' },
                     { label: 'Konfirmuar', value: 'confirmed' },
+                    { label: 'Gati', value: 'ready' },
                     { label: 'Dorëzuar', value: 'fulfilled' },
                     { label: 'Anuluar', value: 'cancelled' },
                   ],

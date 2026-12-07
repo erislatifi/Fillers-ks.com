@@ -188,9 +188,9 @@ export interface Order {
   id: number;
   orderNumber?: string | null;
   /**
-   * Ndryshoje sapo ta konfirmosh ose ta dorëzosh porosinë.
+   * Në pritje → Konfirmuar → Gati (e paketuar, pret marrjen/korrierin) → Dorëzuar.
    */
-  status?: ('pending' | 'confirmed' | 'fulfilled' | 'cancelled') | null;
+  status?: ('pending' | 'confirmed' | 'ready' | 'fulfilled' | 'cancelled') | null;
   deliveryMethod: 'pickup' | 'courier';
   paymentMethod: 'pickup' | 'bank_transfer' | 'cash_on_delivery';
   subtotal: number;
@@ -251,7 +251,7 @@ export interface Order {
   internalNotes?: string | null;
   statusHistory?:
     | {
-        status?: ('pending' | 'confirmed' | 'fulfilled' | 'cancelled') | null;
+        status?: ('pending' | 'confirmed' | 'ready' | 'fulfilled' | 'cancelled') | null;
         changedAt?: string | null;
         changedBy?: string | null;
         id?: string | null;
@@ -1996,7 +1996,7 @@ export interface SiteSetting {
   /**
    * Zakonisht vetëm "Dorëzuar" — porositë e anuluara s’numërohen kurrë.
    */
-  commissionStatuses?: ('pending' | 'confirmed' | 'fulfilled')[] | null;
+  commissionStatuses?: ('pending' | 'confirmed' | 'ready' | 'fulfilled')[] | null;
   /**
    * Checkout-i gjen zonën sipas shtetit dhe qytetit të klientit: së pari zona që e ka qytetin në listë, pastaj zona pa qytete (gjithë shteti).
    */

@@ -21,6 +21,7 @@ type Props = {
 const statusStyles: Record<string, string> = {
   pending: "bg-amber-50 text-amber-700 border-amber-200",
   confirmed: "bg-accent-pale text-accent-deep border-accent/30",
+  ready: "bg-violet-50 text-violet-700 border-violet-200",
   fulfilled: "bg-emerald-50 text-emerald-700 border-emerald-200",
   cancelled: "bg-mist text-ink-faint border-line",
 };

@@ -64,11 +64,12 @@ export function NavTopLinks({
         <NavGroupLinks group="Agjentët">
           <Link
             href="/admin/komisionet"
+            id="nav-fk-commissions"
             className={`nav__link${pathname?.startsWith("/admin/komisionet") ? " nav__link--selected" : ""}`}
           >
             <span className="nav__link-label">Raporti i komisioneve</span>
           </Link>
-          <a href="/agjent" target="_blank" rel="noreferrer" className="nav__link">
+          <a href="/agjent" target="_blank" rel="noreferrer" id="nav-fk-tablet" className="nav__link">
             <span className="nav__link-label">Aplikacioni i tabletit ↗</span>
           </a>
         </NavGroupLinks>
@@ -78,6 +79,7 @@ export function NavTopLinks({
         <NavGroupLinks group="Katalogu">
           <Link
             href="/admin/fotot-nordic"
+            id="nav-fk-nordic"
             className={`nav__link${pathname?.startsWith("/admin/fotot-nordic") ? " nav__link--selected" : ""}`}
           >
             <span className="nav__link-label">Fotot nga Nordic MS</span>
@@ -89,6 +91,7 @@ export function NavTopLinks({
         <NavGroupLinks group="Administrimi">
           <Link
             href="/admin/importo"
+            id="nav-fk-import"
             className={`nav__link${pathname?.startsWith("/admin/importo") ? " nav__link--selected" : ""}`}
           >
             <span className="nav__link-label">Importo nga WordPress</span>

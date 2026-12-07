@@ -194,6 +194,7 @@
     "status": {
       "pending": "Pending",
       "confirmed": "Confirmed",
+      "ready": "Ready",
       "fulfilled": "Delivered",
       "cancelled": "Cancelled"
     },

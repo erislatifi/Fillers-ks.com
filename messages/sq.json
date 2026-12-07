@@ -194,6 +194,7 @@
     "status": {
       "pending": "Në pritje",
       "confirmed": "Konfirmuar",
+      "ready": "Gati për marrje",
       "fulfilled": "Dorëzuar",
       "cancelled": "Anuluar"
     },

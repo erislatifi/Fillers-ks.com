@@ -15,6 +15,7 @@ const eur = (n: number) => `€${Math.round(n).toLocaleString("en-US")}`;
 const STATUS = {
   pending: { label: "Në pritje", tone: "amber" },
   confirmed: { label: "Konfirmuar", tone: "teal" },
+  ready: { label: "Gati", tone: "purple" },
   fulfilled: { label: "Dorëzuar", tone: "green" },
   cancelled: { label: "Anuluar", tone: "red" },
 } as const;

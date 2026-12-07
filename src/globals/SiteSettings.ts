@@ -101,6 +101,7 @@ export const SiteSettings: GlobalConfig = {
                   options: [
                     { label: 'Në pritje', value: 'pending' },
                     { label: 'Konfirmuar', value: 'confirmed' },
+                    { label: 'Gati', value: 'ready' },
                     { label: 'Dorëzuar', value: 'fulfilled' },
                   ],
                 },
