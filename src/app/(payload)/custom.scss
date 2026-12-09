@@ -1437,6 +1437,50 @@ a.nav__link:hover {
 .fk-oqb {
   margin: 4px 0 18px;
 }
+/* Source switch above the status tabs: website customers vs agents' tablets. */
+.fk-osources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.fk-osource {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: var(--fk-radius);
+  border: 2px solid var(--fk-line);
+  background: var(--fk-card);
+  color: var(--fk-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+
+  strong {
+    font-size: 16px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--fk-muted);
+  }
+  &:hover {
+    border-color: var(--fk-pink);
+  }
+  &--active {
+    border-color: var(--fk-ink);
+    box-shadow: inset 0 0 0 1px var(--fk-ink);
+  }
+}
+.fk-osource__n {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #fdf0d5;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 700;
+}
 .fk-otabs {
   display: flex;
   flex-wrap: wrap;
@@ -1640,4 +1684,219 @@ a.nav__link:hover {
 .fk-bars__value small {
   font-weight: 500;
   color: var(--fk-faint);
+}
+
+/* ---------- Order page: invoice-like overview on top (OrderSummary) ---------- */
+.fk-osum {
+  margin: 0 0 28px;
+  padding: 22px 24px;
+  border: 1px solid var(--fk-line);
+  border-radius: var(--fk-radius);
+  background: var(--fk-card);
+  box-shadow: var(--fk-shadow);
+  color: var(--fk-text);
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  a {
+    color: inherit;
+  }
+}
+.fk-osum__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fk-osum__eyebrow,
+.fk-osum__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fk-muted);
+}
+.fk-osum__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 2px;
+  font-size: 24px;
+}
+.fk-osum__muted {
+  display: block;
+  font-size: 13px;
+  color: var(--fk-muted);
+}
+.fk-osum__strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.fk-osum__print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+
+  a {
+    text-decoration: none;
+  }
+  a.fk-obtn--dark {
+    color: #fff;
+  }
+  a.fk-obtn--light {
+    color: var(--fk-text);
+  }
+}
+.fk-obtn--dark {
+  background: var(--fk-ink);
+  color: #fff;
+}
+.fk-obtn--light {
+  background: transparent;
+  color: var(--fk-text);
+  box-shadow: inset 0 0 0 1.5px var(--fk-line);
+}
+.fk-osum__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 4px;
+  padding: 12px;
+  border-radius: var(--fk-radius);
+  background: var(--fk-bg);
+
+  .fk-obtn {
+    flex: 1 1 120px;
+    opacity: 0.55;
+  }
+  .fk-obtn--current,
+  .fk-obtn:hover:not(:disabled) {
+    opacity: 1;
+  }
+  .fk-obtn--current {
+    box-shadow: 0 0 0 3px rgba(20, 18, 26, 0.18);
+  }
+  .fk-obtn--red {
+    background: var(--fk-red);
+    color: #fff;
+    box-shadow: none;
+  }
+}
+.fk-osum__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--fk-line-soft);
+  border-bottom: 1px solid var(--fk-line-soft);
+
+  .fk-osum__label {
+    margin-bottom: 4px;
+  }
+}
+.fk-osum__items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--fk-line);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--fk-muted);
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid var(--fk-line-soft);
+    vertical-align: top;
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  tfoot td {
+    border-bottom: 0;
+    padding: 5px 10px;
+    color: var(--fk-muted);
+  }
+}
+.fk-osum__qty {
+  font-size: 17px;
+  font-weight: 700;
+}
+.fk-osum__list {
+  display: block;
+  font-size: 11px;
+  color: var(--fk-pink-deep);
+}
+tr.fk-osum__total td {
+  padding-top: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fk-text);
+}
+.fk-osum__note {
+  margin-top: 12px !important;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--fk-pink-pale);
+  font-size: 14px;
+}
+.fk-osum__hint {
+  margin-top: 14px !important;
+  font-size: 12px;
+  color: var(--fk-muted);
+}
+
+/* ---------- Dashboard: phone notifications card (PushToggle) ---------- */
+.fk-push {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border-radius: var(--fk-radius);
+  border: 1px solid var(--fk-line);
+  background: var(--fk-card);
+
+  &--on {
+    border-color: var(--fk-green);
+    background: color-mix(in srgb, var(--fk-green) 7%, var(--fk-card));
+  }
+  &--denied,
+  &--ios-install {
+    border-color: var(--fk-amber);
+  }
+}
+.fk-push__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 320px;
+  font-size: 14px;
+  color: var(--fk-muted);
+
+  strong {
+    font-size: 15px;
+    color: var(--fk-text);
+  }
+  em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--fk-text);
+  }
+}
+.fk-push__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

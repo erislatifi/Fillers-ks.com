@@ -329,6 +329,8 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
       ...s,
       cart: quantity <= 0 ? s.cart.filter((l) => l.productId !== productId) : s.cart.some((l) => l.productId === productId) ? s.cart.map((l) => (l.productId === productId ? { ...l, quantity } : l)) : [...s.cart, { productId, quantity }],
     }));
+  const setPrice = (productId: number, price: number | undefined) =>
+    setState((s) => ({ ...s, cart: s.cart.map((l) => (l.productId === productId ? { ...l, price } : l)) }));
   const addToCart = (productId: number, quantity: number) => {
     const current = state.cart.find((l) => l.productId === productId)?.quantity ?? 0;
     setQuantity(productId, current + quantity);
@@ -336,7 +338,7 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
 
   const submitOrder = (d: OrderDetails) => {
     const clientId = newId();
-    const total = state.cart.reduce((sum, l) => sum + (state.bootstrap?.products.find((p) => p.id === l.productId)?.price ?? 0) * l.quantity, 0) * (1 - d.discountPercent / 100);
+    const total = state.cart.reduce((sum, l) => sum + (l.price ?? state.bootstrap?.products.find((p) => p.id === l.productId)?.price ?? 0) * l.quantity, 0) * (1 - d.discountPercent / 100);
     enqueue(
       {
         type: "order",
@@ -363,8 +365,18 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
   };
 
   const reorder = (o: AgentOrderSummary) => {
-    const available = new Set(state.bootstrap?.products.filter((p) => !p.quoteOnly).map((p) => p.id));
-    setState((s) => ({ ...s, cart: o.items.filter((i) => i.productId && available.has(i.productId)).map((i) => ({ productId: i.productId!, quantity: i.quantity })) }));
+    // Same products at the same prices this clinic paid last time (when they differ from the catalogue).
+    const products = new Map(state.bootstrap?.products.map((p) => [p.id, p]));
+    setState((s) => ({
+      ...s,
+      cart: o.items
+        .filter((i) => i.productId && products.has(i.productId))
+        .map((i) => {
+          const p = products.get(i.productId!)!;
+          const price = p.quoteOnly || i.price !== p.price ? i.price : undefined;
+          return { productId: i.productId!, quantity: i.quantity, ...(price !== undefined ? { price } : {}) };
+        }),
+    }));
     setModal(null);
     setTab("cart");
   };
@@ -464,6 +476,7 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
             visitClinic={visitClinic}
             presentation={state.presentation}
             onQuantity={setQuantity}
+            onPrice={setPrice}
             onClear={() => setState((s) => ({ ...s, cart: [] }))}
             onSubmit={submitOrder}
           />

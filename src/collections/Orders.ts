@@ -3,6 +3,7 @@ import { hiddenForNonSales, isAdmin, isAgentUser, isSales, isSalesUser } from '.
 import { applyCommission, panelOnly } from '../lib/commission'
 import { syncStockWithOrder } from '../lib/stock'
 import { countryOptions } from '../lib/countries'
+import { notifyNewOrder } from '../lib/push'
 
 // Internal fields: a logged-in clinic can read its own orders, but never these.
 const staffOnly: FieldAccess = ({ req }) => isSalesUser(req)
@@ -61,9 +62,24 @@ export const Orders: CollectionConfig = {
       },
       applyCommission,
     ],
-    afterChange: [syncStockWithOrder],
+    afterChange: [
+      syncStockWithOrder,
+      // Phone notification to admins/managers (Paneli → Njoftimet). Never blocks or breaks the order.
+      ({ doc, operation, req }) => {
+        if (operation === 'create') {
+          void notifyNewOrder(req.payload, doc).catch((err) => console.error('order push failed', err))
+        }
+        return doc
+      },
+    ],
   },
   fields: [
+    {
+      // Top of the order page: invoice-like overview with status buttons and print links.
+      name: 'summary',
+      type: 'ui',
+      admin: { components: { Field: './components/admin/OrderSummary#OrderSummary' }, disableListColumn: true },
+    },
     {
       // List column only: "Fatura" / "Paketimi" links on every row.
       name: 'printActions',
@@ -236,7 +252,7 @@ export const Orders: CollectionConfig = {
     {
       type: 'collapsible',
       label: 'Klinika dhe kontakti',
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: true },
       fields: [
         {
           type: 'row',
@@ -257,7 +273,7 @@ export const Orders: CollectionConfig = {
     {
       type: 'collapsible',
       label: 'Dorëzimi',
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: true },
       fields: [
         // City and address are only required for courier delivery — checked at checkout.
         {
@@ -331,7 +347,7 @@ export const Orders: CollectionConfig = {
     {
       type: 'collapsible',
       label: 'Faturimi për biznes',
-      admin: { initCollapsed: false },
+      admin: { initCollapsed: true },
       fields: [
         { name: 'needsInvoice', type: 'checkbox', defaultValue: false, label: 'Kërkon faturë për biznes' },
         {
@@ -360,46 +376,63 @@ export const Orders: CollectionConfig = {
       ],
     },
     {
-      name: 'items',
-      type: 'array',
-      required: true,
-      label: 'Artikujt e porosisë',
-      labels: { singular: 'Artikull', plural: 'Artikujt' },
+      // The overview at the top shows the products; open this to correct them.
+      type: 'collapsible',
+      label: 'Artikujt (për korrigjime)',
+      admin: { initCollapsed: true },
       fields: [
-        { name: 'product', type: 'relationship', relationTo: 'products', label: 'Produkti (lidhja)' },
         {
-          type: 'row',
+          name: 'items',
+          type: 'array',
+          required: true,
+          label: 'Artikujt e porosisë',
+          labels: { singular: 'Artikull', plural: 'Artikujt' },
           fields: [
-            { name: 'name', type: 'text', required: true, label: 'Emri' },
-            { name: 'brandName', type: 'text', label: 'Brendi' },
-            { name: 'size', type: 'text', label: 'Madhësia' },
-          ],
-        },
-        {
-          type: 'row',
-          fields: [
-            { name: 'price', type: 'number', required: true, label: 'Çmimi (€)' },
-            { name: 'quantity', type: 'number', required: true, min: 1, label: 'Sasia' },
-          ],
-        },
-        {
-          type: 'row',
-          fields: [
+            { name: 'product', type: 'relationship', relationTo: 'products', label: 'Produkti (lidhja)' },
             {
-              name: 'commissionRate',
-              type: 'number',
-              min: 0,
-              max: 100,
-              label: 'Komisioni (%)',
-              access: { read: panelOnly, update: ({ req }) => isSalesUser(req) },
-              admin: { description: 'Vendoset vetë; mund ta ndryshosh për këtë porosi.' },
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true, label: 'Emri' },
+                { name: 'brandName', type: 'text', label: 'Brendi' },
+                { name: 'size', type: 'text', label: 'Madhësia' },
+              ],
             },
             {
-              name: 'commission',
-              type: 'number',
-              label: 'Komisioni (€)',
-              access: { read: panelOnly },
-              admin: { readOnly: true },
+              type: 'row',
+              fields: [
+                { name: 'price', type: 'number', required: true, label: 'Çmimi (€)' },
+                { name: 'quantity', type: 'number', required: true, min: 1, label: 'Sasia' },
+                {
+                  // Catalogue price when the order was made; differs from "Çmimi" when the agent agreed
+                  // another price with the clinic. Empty for "Kërko ofertë" products.
+                  name: 'listPrice',
+                  type: 'number',
+                  label: 'Çmimi i katalogut (€)',
+                  access: { read: panelOnly },
+                  admin: { readOnly: true },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'commissionRate',
+                  type: 'number',
+                  min: 0,
+                  max: 100,
+                  label: 'Komisioni (%)',
+                  access: { read: panelOnly, update: ({ req }) => isSalesUser(req) },
+                  admin: { description: 'Vendoset vetë; mund ta ndryshosh për këtë porosi.' },
+                },
+                {
+                  name: 'commission',
+                  type: 'number',
+                  label: 'Komisioni (€)',
+                  access: { read: panelOnly },
+                  admin: { readOnly: true },
+                },
+              ],
             },
           ],
         },

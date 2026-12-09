@@ -520,7 +520,8 @@
       "sku": "Code",
       "size": "Pack",
       "brands": "Brands",
-      "origin": "Origin"
+      "origin": "Origin",
+      "quoteOrder": "No catalogue price — enter it in the order."
     },
     "cart": {
       "title": "Order",
@@ -549,7 +550,14 @@
       "remove": "Remove",
       "clear": "Clear",
       "needAddress": "For courier delivery the clinic needs a city and address.",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "price": "Price",
+      "pricePlaceholder": "enter",
+      "listPrice": "Catalogue price:",
+      "resetPrice": "Reset",
+      "quotePrice": "Enter the price agreed with the clinic.",
+      "lastPrice": "Last time: {price} — use it",
+      "needPrice": "Enter the price for “{name}”."
     },
     "sent": {
       "title": "Orders from the tablet",
@@ -576,7 +584,8 @@
       "not-yours": "Not your visit.",
       "gps": "Invalid location.",
       "server-error": "Server error — will retry.",
-      "login": "Sign in again."
+      "login": "Sign in again.",
+      "price": "A product has no valid price — check the order."
     }
   },
   "seo": {

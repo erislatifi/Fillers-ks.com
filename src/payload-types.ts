@@ -84,6 +84,7 @@ export interface Config {
     promotions: Promotion;
     pages: Page;
     users: User;
+    'push-subscriptions': PushSubscription;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -111,6 +112,7 @@ export interface Config {
     promotions: PromotionsSelect<false> | PromotionsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'push-subscriptions': PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -272,6 +274,7 @@ export interface Order {
     size?: string | null;
     price: number;
     quantity: number;
+    listPrice?: number | null;
     /**
      * Vendoset vetë; mund ta ndryshosh për këtë porosi.
      */
@@ -1008,6 +1011,22 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * Telefonat ku janë aktivizuar njoftimet për porositë e reja. Fshije një rresht që ajo pajisje të mos marrë më njoftime.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-subscriptions".
+ */
+export interface PushSubscription {
+  id: number;
+  device?: string | null;
+  user?: (number | null) | User;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1094,6 +1113,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'push-subscriptions';
+        value: number | PushSubscription;
       } | null);
   globalSlug?: string | null;
   user:
@@ -1209,6 +1232,7 @@ export interface OrdersSelect<T extends boolean = true> {
         size?: T;
         price?: T;
         quantity?: T;
+        listPrice?: T;
         commissionRate?: T;
         commission?: T;
         id?: T;
@@ -1651,6 +1675,19 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-subscriptions_select".
+ */
+export interface PushSubscriptionsSelect<T extends boolean = true> {
+  device?: T;
+  user?: T;
+  endpoint?: T;
+  p256dh?: T;
+  auth?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1970,6 +2007,8 @@ export interface SiteText {
  */
 export interface SiteSetting {
   id: number;
+  pushPublicKey?: string | null;
+  pushPrivateKey?: string | null;
   contactPhone?: string | null;
   contactEmail?: string | null;
   address?: string | null;
@@ -2369,6 +2408,8 @@ export interface SiteTextsSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  pushPublicKey?: T;
+  pushPrivateKey?: T;
   contactPhone?: T;
   contactEmail?: T;
   address?: T;

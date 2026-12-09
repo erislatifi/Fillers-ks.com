@@ -119,20 +119,28 @@ async function orderOp(ctx: Ctx, op: OrderOp): Promise<SyncResult> {
   if (idOf(clinic.agent) !== agent.id) return { clientId: op.clientId, ok: false, error: "clinic-other-agent" };
   if (!d.items?.length) return { clientId: op.clientId, ok: false, error: "empty-cart" };
 
-  // Prices always from the database — the tablet only says which products and how many.
+  // The catalogue price always comes from the database. The agent may set the price they agreed with
+  // this clinic (e.g. €45 instead of €47); it's stored next to the catalogue price so the team sees it.
+  // "Kërko ofertë" products have no catalogue price, so the agent must give one.
   const items = [];
   for (const line of d.items) {
     const quantity = Math.floor(Number(line.quantity));
     const product = await payload.findByID({ collection: "products", id: line.productId, depth: 1 }).catch(() => null);
-    if (!product || !isPublicProduct(product) || product.quoteOnly || !(quantity >= 1 && quantity <= 999)) {
+    if (!product || !isPublicProduct(product) || !(quantity >= 1 && quantity <= 999)) {
       return { clientId: op.clientId, ok: false, error: "unavailable" };
     }
+    const listPrice = product.quoteOnly ? null : product.price ?? 0;
+    const agreed = line.price === undefined || line.price === null ? null : round2(Number(line.price));
+    if (agreed !== null && !(agreed >= 0 && agreed <= 1_000_000)) return { clientId: op.clientId, ok: false, error: "price" };
+    const price = agreed ?? listPrice;
+    if (price === null || (product.quoteOnly && !(price > 0))) return { clientId: op.clientId, ok: false, error: "price" };
     items.push({
       product: product.id,
       name: product.name,
       brandName: typeof product.brand === "object" && product.brand ? product.brand.name : undefined,
       size: product.size ?? undefined,
-      price: product.price ?? 0,
+      price,
+      listPrice: listPrice ?? undefined,
       quantity,
     });
   }

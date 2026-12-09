@@ -27,6 +27,9 @@ export const SiteSettings: GlobalConfig = {
     ],
   },
   fields: [
+    // Key pair for phone notifications (src/lib/push.ts makes it on first use). Server-only.
+    { name: 'pushPublicKey', type: 'text', access: { read: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'pushPrivateKey', type: 'text', access: { read: () => false, update: () => false }, admin: { hidden: true } },
     {
       type: 'tabs',
       tabs: [

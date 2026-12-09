@@ -520,7 +520,8 @@
       "sku": "Kodi",
       "size": "Paketimi",
       "brands": "Brendet",
-      "origin": "Origjina"
+      "origin": "Origjina",
+      "quoteOrder": "Pa çmim në katalog — çmimin e shkruan te porosia."
     },
     "cart": {
       "title": "Porosia",
@@ -549,7 +550,14 @@
       "remove": "Hiqe",
       "clear": "Zbraz",
       "needAddress": "Për korrier, klinika duhet ta ketë qytetin dhe adresën.",
-      "quantity": "Sasia"
+      "quantity": "Sasia",
+      "price": "Çmimi",
+      "pricePlaceholder": "vendose",
+      "listPrice": "Çmimi i katalogut:",
+      "resetPrice": "Ktheje",
+      "quotePrice": "Shkruaje çmimin që u pajtuat me klinikën.",
+      "lastPrice": "Herën e fundit: {price} — përdore",
+      "needPrice": "Shkruaje çmimin për “{name}”."
     },
     "sent": {
       "title": "Porositë nga tableti",
@@ -576,7 +584,8 @@
       "not-yours": "S'është vizita jote.",
       "gps": "Lokacion i pavlefshëm.",
       "server-error": "Gabim në server — provohet prapë.",
-      "login": "Hyr prapë."
+      "login": "Hyr prapë.",
+      "price": "Një produkt s'ka çmim të vlefshëm — kontrollo porosinë."
     }
   },
   "seo": {

@@ -16,6 +16,23 @@ export const ORDER_STATUSES = [
   { value: 'cancelled', label: 'Anuluar', tone: 'red' },
 ] as const
 
+/** Where an order came from: the website's shop (ordinary customers) or an agent's tablet. */
+export const ORDER_SOURCES = [
+  { value: 'website', label: 'Nga faqja', hint: 'klientët online' },
+  { value: 'agent_tablet', label: 'Nga agjentët', hint: 'tableti' },
+] as const
+
+const LIST = '/admin/collections/orders'
+
+/** List URL for a status and source filter (either may be empty). */
+function listHref(status: string | null, source: string | null) {
+  const q = new URLSearchParams()
+  if (source) q.set('where[source][equals]', source)
+  if (status) q.set('where[status][equals]', status)
+  const s = q.toString()
+  return s ? `${LIST}?${s}` : LIST
+}
+
 const statusOf = (value: unknown) => ORDER_STATUSES.find((s) => s.value === value) ?? ORDER_STATUSES[0]
 
 async function setStatus(query: string, status: string) {
@@ -43,23 +60,35 @@ export function OrderQuickBar() {
   const { count, getQueryParams, toggleAll } = useSelection()
   const canChange = useCanChange()
   const [counts, setCounts] = useState<Record<string, number>>({})
+  const [sourceCounts, setSourceCounts] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const active = params.get('where[status][equals]')
+  const source = params.get('where[source][equals]')
 
   useEffect(() => {
     let alive = true
-    Promise.all(
-      ORDER_STATUSES.map(async (s) => {
-        const res = await fetch(`/api/orders?where[status][equals]=${s.value}&limit=1&depth=0&select[id]=true`, { credentials: 'include' })
-        const json = res.ok ? await res.json() : { totalDocs: 0 }
-        return [s.value, json.totalDocs ?? 0] as const
-      }),
-    ).then((rows) => alive && setCounts(Object.fromEntries(rows)))
+    const total = async (query: string) => {
+      const res = await fetch(`/api/orders?${query}&limit=1&depth=0&select[id]=true`, { credentials: 'include' })
+      const json = res.ok ? await res.json() : { totalDocs: 0 }
+      return (json.totalDocs ?? 0) as number
+    }
+    const inSource = source ? `where[source][equals]=${source}&` : ''
+    Promise.all([
+      Promise.all(ORDER_STATUSES.map(async (s) => [s.value, await total(`${inSource}where[status][equals]=${s.value}`)] as const)),
+      // Waiting orders per source, so a new agent order is visible from the website tab too.
+      Promise.all(
+        ORDER_SOURCES.map(async (s) => [s.value, await total(`where[source][equals]=${s.value}&where[status][equals]=pending`)] as const),
+      ),
+    ]).then(([statusRows, sourceRows]) => {
+      if (!alive) return
+      setCounts(Object.fromEntries(statusRows))
+      setSourceCounts(Object.fromEntries(sourceRows))
+    })
     return () => {
       alive = false
     }
-  }, [params, message])
+  }, [params, message, source])
 
   async function apply(status: string) {
     const target = statusOf(status)
@@ -81,7 +110,7 @@ export function OrderQuickBar() {
   const tab = (value: string | null, label: string, n?: number, tone?: string) => (
     <Link
       key={value ?? 'all'}
-      href={value ? `/admin/collections/orders?where[status][equals]=${value}` : '/admin/collections/orders'}
+      href={listHref(value, source)}
       className={`fk-otab${active === value ? ' fk-otab--active' : ''}`}
     >
       {tone && <i className={`fk-dot fk-dot--${tone}`} />}
@@ -92,6 +121,22 @@ export function OrderQuickBar() {
 
   return (
     <div className="fk-oqb">
+      <nav className="fk-osources" aria-label="Filtro sipas burimit">
+        <Link href={listHref(active, null)} className={`fk-osource${!source ? ' fk-osource--active' : ''}`}>
+          <strong>Të gjitha porositë</strong>
+        </Link>
+        {ORDER_SOURCES.map((s) => (
+          <Link
+            key={s.value}
+            href={listHref(active, s.value)}
+            className={`fk-osource fk-osource--${s.value}${source === s.value ? ' fk-osource--active' : ''}`}
+          >
+            <strong>{s.label}</strong>
+            <small>{s.hint}</small>
+            {(sourceCounts[s.value] ?? 0) > 0 && <span className="fk-osource__n">{sourceCounts[s.value]} në pritje</span>}
+          </Link>
+        ))}
+      </nav>
       <nav className="fk-otabs" aria-label="Filtro sipas statusit">
         {tab(null, 'Të gjitha')}
         {ORDER_STATUSES.map((s) => tab(s.value, s.label, counts[s.value], s.tone))}

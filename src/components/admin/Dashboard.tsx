@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Payload, TypedUser } from "payload";
 import { hasAdminRole, hasSalesRole, isAgentOnly } from "../../access/isAdmin";
+import { PushToggle } from "./PushToggle";
 import { buildAgentStats, isPeriod, PERIODS, type PeriodKey } from "../../lib/agentStats";
 
 const TZ = "Europe/Belgrade";
@@ -550,6 +551,8 @@ export async function Dashboard({
           </Link>
         </div>
       </header>
+
+      <PushToggle />
 
       <div className="fk-kpis">
         <Kpi

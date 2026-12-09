@@ -171,7 +171,8 @@ function ProductSheet({
   const [image, setImage] = useState(0);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const canOrder = !product.quoteOnly;
+  // "Kërko ofertë" products can be ordered too — the agent writes the agreed price in the order.
+  const canOrder = true;
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6" onClick={onClose}>
@@ -232,6 +233,7 @@ function ProductSheet({
                 </button>
               </div>
             )}
+            {product.quoteOnly && !presentation && <p className="mt-3 text-[14px] text-ink-faint">{t("quoteOrder")}</p>}
             {inCart > 0 && <p className="mt-3 text-[14px] font-medium text-accent-deep">{t("inCart", { count: inCart })}</p>}
           </div>
         </div>

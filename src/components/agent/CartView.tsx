@@ -27,12 +27,13 @@ type Props = {
   visitClinic: AgentClinic | null;
   presentation: boolean;
   onQuantity: (productId: number, quantity: number) => void;
+  onPrice: (productId: number, price: number | undefined) => void;
   onClear: () => void;
   onSubmit: (details: OrderDetails) => void;
 };
 
 /** The order being built for a clinic: quantities, discount (up to the agent's limit), delivery, signature. */
-export function CartView({ data, cart, clinics, visitClinic, presentation, onQuantity, onClear, onSubmit }: Props) {
+export function CartView({ data, cart, clinics, visitClinic, presentation, onQuantity, onPrice, onClear, onSubmit }: Props) {
   const t = useTranslations("agentApp.cart");
   const max = data.agent.maxDiscountPercent;
   const [clinicId, setClinicId] = useState<string>(visitClinic ? clinicKey(visitClinic) : "");
@@ -48,8 +49,21 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
   const clinic = visitClinic ?? clinics.find((c) => clinicKey(c) === clinicId) ?? null;
   const lines = cart
     .map((l) => ({ ...l, product: data.products.find((p) => p.id === l.productId) }))
-    .filter((l): l is typeof l & { product: NonNullable<typeof l.product> } => Boolean(l.product));
-  const subtotal = lines.reduce((s, l) => s + l.product.price * l.quantity, 0);
+    .filter((l): l is typeof l & { product: NonNullable<typeof l.product> } => Boolean(l.product))
+    // The agreed price for this clinic, else the catalogue price ("Kërko ofertë" has none until set).
+    .map((l) => ({ ...l, unit: l.price ?? (l.product.quoteOnly ? null : l.product.price) }));
+  const subtotal = lines.reduce((s, l) => s + (l.unit ?? 0) * l.quantity, 0);
+
+  // What this clinic paid for a product last time (from the order history), to reuse the same price.
+  const lastPrice = (productId: number): number | null => {
+    if (!clinic?.id) return null;
+    for (const o of data.orders) {
+      if (o.customerId !== clinic.id) continue;
+      const item = o.items.find((i) => i.productId === productId);
+      if (item) return item.price;
+    }
+    return null;
+  };
   const discountAmount = Math.round(subtotal * discount) / 100;
   const total = subtotal - discountAmount;
 
@@ -60,6 +74,8 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
   function submit() {
     if (!clinic) return setError(t("clinic"));
     if (delivery === "courier" && (!clinic.city || !clinic.address)) return setError(t("needAddress"));
+    const missing = lines.find((l) => l.unit === null || (l.product.quoteOnly && !(l.unit > 0)));
+    if (missing) return setError(t("needPrice", { name: missing.product.name }));
     setError(null);
     onSubmit({
       clinic,
@@ -87,7 +103,11 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-semibold uppercase tracking-wider text-accent-deep">{l.product.brandName}</p>
               <p className="truncate text-[16px] font-semibold text-ink">{l.product.name}</p>
-              <p className="text-[14px] text-ink-soft">{eur(l.product.price)} × {l.quantity} = <strong>{eur(l.product.price * l.quantity)}</strong></p>
+              <PriceEditor
+                line={l}
+                last={lastPrice(l.productId)}
+                onChange={(price) => onPrice(l.productId, price)}
+              />
             </div>
             <div className="flex h-12 items-center rounded-xl border border-line">
               <button onClick={() => onQuantity(l.productId, l.quantity - 1)} className="flex h-12 w-12 items-center justify-center" aria-label="-"><MinusIcon className="h-5 w-5" /></button>
@@ -171,6 +191,73 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
           {t("submit")}
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Price of one line for this clinic: the catalogue price, or what the agent agreed (e.g. €45 instead
+ * of €47). Only this order changes — the product's price in the catalogue stays the same.
+ */
+function PriceEditor({
+  line,
+  last,
+  onChange,
+}: {
+  line: { product: { price: number; quoteOnly: boolean }; quantity: number; unit: number | null; price?: number };
+  last: number | null;
+  onChange: (price: number | undefined) => void;
+}) {
+  const t = useTranslations("agentApp.cart");
+  const list = line.product.quoteOnly ? null : line.product.price;
+  const [text, setText] = useState(line.price !== undefined ? String(line.price) : "");
+  const changed = line.price !== undefined && line.price !== list;
+  const missing = line.unit === null;
+
+  function commit(value: string) {
+    const n = Math.round(Number(value.replace(",", ".")) * 100) / 100;
+    if (value.trim() === "" || !Number.isFinite(n) || n < 0) {
+      setText("");
+      onChange(undefined);
+    } else {
+      setText(String(n));
+      onChange(list !== null && n === list ? undefined : n);
+    }
+  }
+
+  return (
+    <div className="mt-1">
+      <div className="flex flex-wrap items-center gap-2 text-[14px] text-ink-soft">
+        <label className="flex items-center gap-1">
+          <span className="text-[13px] text-ink-faint">{t("price")}</span>
+          <span className="relative">
+            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[15px] text-ink-faint">€</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={text}
+              placeholder={list !== null ? list.toFixed(2) : t("pricePlaceholder")}
+              onChange={(e) => setText(e.target.value)}
+              onBlur={(e) => commit(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+              className={`h-10 w-28 rounded-lg border pl-6 pr-2 text-[16px] font-semibold text-ink ${missing ? "border-accent bg-accent-pale" : "border-line"}`}
+            />
+          </span>
+        </label>
+        <span>× {line.quantity} = <strong>{line.unit !== null ? eur(line.unit * line.quantity) : "—"}</strong></span>
+      </div>
+      {changed && list !== null && (
+        <p className="mt-1 text-[12px] text-ink-faint">
+          {t("listPrice")} <span className="line-through">{eur(list)}</span>
+          <button type="button" onClick={() => { setText(""); onChange(undefined); }} className="ml-2 underline">{t("resetPrice")}</button>
+        </p>
+      )}
+      {missing && <p className="mt-1 text-[12px] font-medium text-accent-deep">{t("quotePrice")}</p>}
+      {last !== null && last !== line.unit && (
+        <button type="button" onClick={() => commit(String(last))} className="mt-1 rounded-full bg-mist px-3 py-1 text-[12px] font-medium text-ink">
+          {t("lastPrice", { price: eur(last) })}
+        </button>
+      )}
     </div>
   );
 }

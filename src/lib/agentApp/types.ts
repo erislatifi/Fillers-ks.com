@@ -116,7 +116,8 @@ export type OrderOp = {
     customerId?: number | null;
     customerClientId?: string;
     visitClientId?: string;
-    items: { productId: number; quantity: number }[];
+    /** price: what the agent sold it for to this clinic (optional; required for "Kërko ofertë" products). */
+    items: { productId: number; quantity: number; price?: number }[];
     discountPercent: number;
     deliveryMethod: DeliveryMethod;
     paymentMethod: PaymentMethod;

@@ -4,7 +4,8 @@
 // catalogue (bootstrap), the queue of work not yet sent, and local edits (visits, clinics, cart).
 import type { AgentBootstrap, AgentClinic, AgentVisit, SyncOp, SyncResult } from "@/lib/agentApp/types";
 
-export type CartLine = { productId: number; quantity: number };
+/** price: set when the agent agreed another price with the clinic (or for "Kërko ofertë" products). */
+export type CartLine = { productId: number; quantity: number; price?: number };
 
 export type AgentState = {
   bootstrap: AgentBootstrap | null;

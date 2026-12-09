@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
+import { PushSubscriptions } from './collections/PushSubscriptions'
 import { Media } from './collections/Media'
 import { Brands } from './collections/Brands'
 import { Categories } from './collections/Categories'
@@ -86,6 +87,8 @@ export default buildConfig({
     },
     components: {
       beforeNavLinks: ['./components/admin/NavTop#NavTop'],
+      // Manifest + Home Screen tags so phones can install the admin (needed for iPhone notifications).
+      providers: ['./components/admin/PushToggle#AdminPwa'],
       beforeLogin: ['./components/admin/LoginPanel#LoginPanel'],
       views: {
         dashboard: {
@@ -113,7 +116,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Orders, Customers, Visits, AgentLocations, CommissionPayouts, ContactMessages, Subscribers, Products, Brands, Categories, Media, Testimonials, Articles, Promotions, Pages, Users],
+  collections: [Orders, Customers, Visits, AgentLocations, CommissionPayouts, ContactMessages, Subscribers, Products, Brands, Categories, Media, Testimonials, Articles, Promotions, Pages, Users, PushSubscriptions],
   globals: [Homepage, Navigation, SiteTexts, SiteSettings],
   localization: {
     locales: ['sq', 'en'],
