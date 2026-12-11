@@ -24,9 +24,17 @@ type Item = {
  * changes to rates don't rewrite past months. A rate typed by an admin is kept; switching
  * the order to another agent re-applies that agent's rates.
  */
-export const applyCommission: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+export const applyCommission: CollectionBeforeChangeHook = async ({ data, originalDoc, req, operation }) => {
   const agentId = relId(data.agent !== undefined ? data.agent : originalDoc?.agent)
+  const agentChangedNow = operation === 'update' && data.agent !== undefined && relId(originalDoc?.agent) !== agentId
+
+  // A status-only change (list buttons, bulk bar) must never touch the order's products.
+  // Writing items back from originalDoc wiped them on bulk updates in production (2026-12-08).
+  if (operation === 'update' && data.items === undefined && !agentChangedNow) return data
+
   const items: Item[] = (data.items ?? originalDoc?.items ?? []) as Item[]
+  // Never replace existing products with an empty list.
+  if (operation === 'update' && data.items === undefined && items.length === 0) return data
 
   if (!agentId) {
     data.items = items.map((i) => ({ ...i, commissionRate: null, commission: null }))

@@ -262,6 +262,11 @@ function OrderSummaryInner() {
           </tr>
         </tfoot>
       </table>
+      {items.length === 0 && (
+        <p className="fk-osum__note">
+          Kjo porosi s’ka asnjë produkt të ruajtur (u humbën më 08.12 gjatë ndryshimit të statusit në grup). Shtoji te “Artikujt (për korrigjime)” nëse i di.
+        </p>
+      )}
       {changedPrices && <p className="fk-osum__note">Agjenti e ka ndryshuar çmimin për disa produkte për këtë klinikë.</p>}
       {o.notes && (
         <p className="fk-osum__note">

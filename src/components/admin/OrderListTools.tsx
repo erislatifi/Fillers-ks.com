@@ -96,7 +96,21 @@ export function OrderQuickBar() {
     setBusy(status)
     setMessage(null)
     try {
-      await setStatus(getQueryParams(), status)
+      // One order at a time: Payload's bulk update (PATCH ?where[id][in]) wiped the products of
+      // some orders in production. The ticked ids come from the selection query string.
+      const query = getQueryParams()
+      let ids = [...new URLSearchParams(query.replace(/^\?/, '')).entries()]
+        .filter(([key]) => key.startsWith('where[id][in]'))
+        .map(([, value]) => value)
+      if (!ids.length) {
+        // "Select all" across pages: the selection is a filter, so look up the matching ids.
+        const sep = query.includes('?') ? '&' : '?'
+        const res = await fetch(`/api/orders${query}${sep}limit=1000&depth=0&select[id]=true`, { credentials: 'include' })
+        const json = res.ok ? await res.json() : { docs: [] }
+        ids = (json.docs ?? []).map((d: { id: number | string }) => String(d.id))
+      }
+      if (!ids.length) throw new Error('no selection')
+      for (const id of ids) await setStatus(`/${id}`, status)
       setMessage(`✓ ${count} ${count === 1 ? 'porosi kaloi' : 'porosi kaluan'} te “${target.label}”.`)
       toggleAll()
       router.refresh()

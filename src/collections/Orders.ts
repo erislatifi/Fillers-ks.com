@@ -384,7 +384,10 @@ export const Orders: CollectionConfig = {
         {
           name: 'items',
           type: 'array',
-          required: true,
+          // Required for new orders. Old orders whose products were lost (bulk update bug,
+          // 2026-12-08) must still save, so updates may keep an empty list.
+          validate: (value: unknown, { operation }: { operation?: string }) =>
+            (Array.isArray(value) && value.length > 0) || operation === 'update' ? true : 'Shto të paktën një produkt.',
           label: 'Artikujt e porosisë',
           labels: { singular: 'Artikull', plural: 'Artikujt' },
           fields: [

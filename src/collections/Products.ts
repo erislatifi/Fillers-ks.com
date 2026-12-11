@@ -1,5 +1,5 @@
 import type { CollectionConfig, FieldAccess, Where } from 'payload'
-import { hiddenForAgents, isAdminUser, isStaffUser, publicReadAdminWrite } from '../access/isAdmin'
+import { hiddenForAgents, isAdminUser, isSalesUser, isStaffUser, publicReadAdminWrite } from '../access/isAdmin'
 import { panelOnly } from '../lib/commission'
 import { seoField } from '../fields/seo'
 import { statusForQuantity } from '../lib/productHealth'
@@ -40,9 +40,10 @@ export const Products: CollectionConfig = {
   },
   access: {
     ...publicReadAdminWrite,
-    // Hidden products stay out of the public REST API; staff still see them.
+    // Hidden products stay out of the public REST API; staff and managers still see them
+    // (a manager saving an order with a hidden product would otherwise fail validation).
     read: ({ req }) =>
-      isStaffUser(req)
+      isStaffUser(req) || isSalesUser(req)
         ? true
         : ({
             and: [

@@ -267,21 +267,23 @@ export interface Order {
     vatNumber?: string | null;
     address?: string | null;
   };
-  items: {
-    product?: (number | null) | Product;
-    name: string;
-    brandName?: string | null;
-    size?: string | null;
-    price: number;
-    quantity: number;
-    listPrice?: number | null;
-    /**
-     * Vendoset vetë; mund ta ndryshosh për këtë porosi.
-     */
-    commissionRate?: number | null;
-    commission?: number | null;
-    id?: string | null;
-  }[];
+  items?:
+    | {
+        product?: (number | null) | Product;
+        name: string;
+        brandName?: string | null;
+        size?: string | null;
+        price: number;
+        quantity: number;
+        listPrice?: number | null;
+        /**
+         * Vendoset vetë; mund ta ndryshosh për këtë porosi.
+         */
+        commissionRate?: number | null;
+        commission?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
