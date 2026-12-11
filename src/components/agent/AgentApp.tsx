@@ -8,6 +8,7 @@ import type { AgentClinic, AgentOrderSummary, AgentVisit, SaleUnit, SyncOp, Sync
 import { CatalogView } from "./CatalogView";
 import { CartView, type OrderDetails } from "./CartView";
 import { PanelView } from "./PanelView";
+import { PinLock } from "./PinLock";
 import {
   clinicKey,
   emptyState,
@@ -501,10 +502,13 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
           />
         )}
         {tab === "panel" && (
-          <PanelView agentId={agentId} online={online}>
-            {/* Orders still waiting to be sent from this tablet (or that failed) stay on top. */}
-            <SentView orders={state.sentOrders.filter((o) => !o.result?.ok || state.queue.some((q) => q.clientId === o.clientId))} queue={state.queue} />
-          </PanelView>
+          // The panel (sales, commission, all orders) asks for the 4-digit PIN every time it is opened.
+          <PinLock agentId={agentId}>
+            <PanelView agentId={agentId} online={online}>
+              {/* Orders still waiting to be sent from this tablet (or that failed) stay on top. */}
+              <SentView orders={state.sentOrders.filter((o) => !o.result?.ok || state.queue.some((q) => q.clientId === o.clientId))} queue={state.queue} />
+            </PanelView>
+          </PinLock>
         )}
         {tab === "day" && <OfflinePhotos urls={[...data.products.flatMap((p) => p.images), ...data.brands.map((b) => b.logo).filter((u): u is string => Boolean(u))]} />}
         {tab === "day" && (

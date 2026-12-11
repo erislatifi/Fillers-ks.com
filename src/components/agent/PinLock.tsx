@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BrandMark } from "@/components/BrandMark";
 
-// 4-digit PIN over the agent app, so a lost or borrowed tablet shows nothing.
+// 4-digit PIN in front of the agent's "Paneli" (sales, commission, all orders), so nobody else
+// holding the tablet can see them. The rest of the app opens with the normal login.
 // The PIN is kept only on this tablet (salted SHA-256 in localStorage) and works offline.
-// Locks on open, after 5 minutes without a touch, and when the app was in the background > 1 minute.
+// Asked every time the panel is opened, after 5 minutes without a touch, and after > 1 minute in the background.
 // 5 wrong tries (or "Kam harruar PIN-in") log the agent out: then the password is needed and a new PIN is set.
 
 const IDLE_MS = 5 * 60_000;
@@ -129,14 +130,11 @@ export function PinLock({ agentId, children }: { agentId: number; children: Reac
   if (stored === undefined) return null;
   const showLock = locked || !stored;
 
+  if (!showLock) return <>{children}</>;
   return (
     <>
-      {/* The app keeps running underneath (sync, GPS); it is only hidden. */}
-      <div className="h-full" aria-hidden={showLock} style={showLock ? { visibility: "hidden" } : undefined}>
-        {children}
-      </div>
-      {showLock && (
-        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-paper p-6 text-center">
+      {(
+        <div className="flex min-h-full flex-col items-center justify-center gap-6 py-6 text-center">
           <BrandMark className="h-12 w-auto" />
           <div>
             <h1 className="font-display text-[26px] font-semibold text-ink">
