@@ -31,12 +31,21 @@ export const toClinic = (c: Customer, agentId?: number): AgentClinic => ({
   mine: agentId !== undefined && (typeof c.agent === "object" && c.agent ? c.agent.id : c.agent) === agentId,
 });
 
+type PriceFields = Pick<Product, "price" | "quoteOnly" | "agentPrice">;
+
+/** The tablet's catalogue price: "Çmimi në katalogun e agjentëve" if set, else the website price (null = no price). */
+export function agentListPrice(p: PriceFields): number | null {
+  if (typeof p.agentPrice === "number" && p.agentPrice > 0) return p.agentPrice;
+  return p.quoteOnly ? null : p.price ?? 0;
+}
+
 /** Price of one piece: the one set on the product, else the box price ÷ pieces in the box. */
-export function piecePriceOf(p: Pick<Product, "sellByPiece" | "piecesPerBox" | "piecePrice" | "price" | "quoteOnly">): number | null {
+export function piecePriceOf(p: Pick<Product, "sellByPiece" | "piecesPerBox" | "piecePrice"> & PriceFields): number | null {
   if (!p.sellByPiece || !p.piecesPerBox || p.piecesPerBox <= 1) return null;
   if (typeof p.piecePrice === "number" && p.piecePrice > 0) return p.piecePrice;
-  if (p.quoteOnly || !p.price) return null;
-  return Math.round((p.price / p.piecesPerBox) * 100) / 100;
+  const box = agentListPrice(p);
+  if (!box) return null;
+  return Math.round((box / p.piecesPerBox) * 100) / 100;
 }
 
 /** Clinics created on the tablet without an email get a placeholder login on this domain. */
@@ -94,9 +103,10 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       categorySlug: typeof p.category === "object" && p.category ? p.category.slug : "",
       size: p.size ?? null,
       sku: p.sku ?? null,
-      price: p.price ?? 0,
-      compareAtPrice: p.compareAtPrice && p.compareAtPrice > (p.price ?? 0) ? p.compareAtPrice : null,
-      quoteOnly: Boolean(p.quoteOnly),
+      price: agentListPrice(p) ?? 0,
+      // The struck-through old price only makes sense next to the website price.
+      compareAtPrice: !(p.agentPrice && p.agentPrice > 0) && p.compareAtPrice && p.compareAtPrice > (p.price ?? 0) ? p.compareAtPrice : null,
+      quoteOnly: agentListPrice(p) === null,
       stockStatus: p.stockStatus ?? "in_stock",
       description: p.description ?? "",
       images: (p.images ?? []).map(imageUrl).filter((u): u is string => Boolean(u)),

@@ -492,6 +492,10 @@ export interface Product {
    */
   agentOnly?: boolean | null;
   /**
+   * Del vetëm te tableti. Bosh = i njëjti çmim si në faqe. Për produktet pa çmim në faqe (Kërko ofertë), shkruaje këtu.
+   */
+  agentPrice?: number | null;
+  /**
    * P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi te “Çmimi dhe stoku” vlen për kutinë.
    */
   sellByPiece?: boolean | null;
@@ -1371,6 +1375,7 @@ export interface ProductsSelect<T extends boolean = true> {
   bestSeller?: T;
   newArrival?: T;
   agentOnly?: T;
+  agentPrice?: T;
   sellByPiece?: T;
   piecesPerBox?: T;
   piecePrice?: T;

@@ -132,6 +132,16 @@ export const Products: CollectionConfig = {
                   admin: { description: 'Me tik: produkti NUK del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).' },
                 },
                 {
+                  // Price shown and used only on the agents' tablet — e.g. a "Kërko ofertë" product that has
+                  // no price on the website. Never sent to the website or the public API.
+                  name: 'agentPrice',
+                  type: 'number',
+                  min: 0,
+                  label: 'Çmimi në katalogun e agjentëve (€)',
+                  access: { read: panelOnly },
+                  admin: { description: 'Del vetëm te tableti. Bosh = i njëjti çmim si në faqe. Për produktet pa çmim në faqe (Kërko ofertë), shkruaje këtu.' },
+                },
+                {
                   // Cannulas, needles…: the agent can sell a whole box or single pieces.
                   type: 'row',
                   fields: [

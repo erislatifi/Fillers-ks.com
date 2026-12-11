@@ -5,7 +5,7 @@ import { quoteShipping } from "@/lib/shipping";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { checkoutChoices } from "@/lib/checkout";
 import type { Order, User } from "@/payload-types";
-import { NO_EMAIL_DOMAIN, piecePriceOf } from "./server";
+import { agentListPrice, NO_EMAIL_DOMAIN, piecePriceOf } from "./server";
 import type { ClinicOp, LocationOp, OrderOp, SyncOp, SyncResult, VisitOp } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -139,7 +139,7 @@ async function orderOp(ctx: Ctx, op: OrderOp): Promise<SyncResult> {
     if (byPiece && !(product.sellByPiece && product.piecesPerBox && product.piecesPerBox > 1)) {
       return { clientId: op.clientId, ok: false, error: "unavailable" };
     }
-    const listPrice = byPiece ? piecePriceOf(product) : product.quoteOnly ? null : product.price ?? 0;
+    const listPrice = byPiece ? piecePriceOf(product) : agentListPrice(product);
     const agreed = line.price === undefined || line.price === null ? null : round2(Number(line.price));
     if (agreed !== null && !(agreed >= 0 && agreed <= 1_000_000)) return { clientId: op.clientId, ok: false, error: "price" };
     const price = agreed ?? listPrice;
