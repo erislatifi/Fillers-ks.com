@@ -472,10 +472,6 @@ export interface Product {
    */
   visible?: boolean | null;
   /**
-   * Nuk del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).
-   */
-  agentOnly?: boolean | null;
-  /**
    * Bosh = vlen komisioni standard i agjentit.
    */
   commissionRate?: number | null;
@@ -491,6 +487,19 @@ export interface Product {
    * Shfaqet në seksionin “Të rejat” të Ballinës.
    */
   newArrival?: boolean | null;
+  /**
+   * Me tik: produkti NUK del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).
+   */
+  agentOnly?: boolean | null;
+  /**
+   * P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi te “Çmimi dhe stoku” vlen për kutinë.
+   */
+  sellByPiece?: boolean | null;
+  piecesPerBox?: number | null;
+  /**
+   * Bosh = çmimi i kutisë ÷ copët në kuti.
+   */
+  piecePrice?: number | null;
   name: string;
   /**
    * Pjesa e lidhjes, p.sh. juvederm-voluma. Vetëm shkronja të vogla, numra dhe viza — pa hapësira.
@@ -550,15 +559,6 @@ export interface Product {
    * Vetëm për ty — nuk del askund në faqe. Llogarit marzhën.
    */
   costPrice?: number | null;
-  /**
-   * P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi lart vlen për kutinë.
-   */
-  sellByPiece?: boolean | null;
-  piecesPerBox?: number | null;
-  /**
-   * Bosh = çmimi i kutisë ÷ copët në kuti.
-   */
-  piecePrice?: number | null;
   /**
    * Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret. Për produktet me copë: numëro kutitë (copët zbresin pjesë kutie).
    */
@@ -1366,11 +1366,14 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   _order?: T;
   visible?: T;
-  agentOnly?: T;
   commissionRate?: T;
   quoteOnly?: T;
   bestSeller?: T;
   newArrival?: T;
+  agentOnly?: T;
+  sellByPiece?: T;
+  piecesPerBox?: T;
+  piecePrice?: T;
   name?: T;
   slug?: T;
   brand?: T;
@@ -1389,9 +1392,6 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   compareAtPrice?: T;
   costPrice?: T;
-  sellByPiece?: T;
-  piecesPerBox?: T;
-  piecePrice?: T;
   stockQuantity?: T;
   lowStockThreshold?: T;
   stockStatus?: T;

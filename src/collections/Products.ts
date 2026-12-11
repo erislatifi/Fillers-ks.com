@@ -63,14 +63,6 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Hiqe tikun për ta fshehur pa e fshirë.' },
     },
     {
-      // Shown in the agents' tablet catalogue (/agjent) but never on the website.
-      name: 'agentOnly',
-      type: 'checkbox',
-      defaultValue: false,
-      label: 'Vetëm në katalogun e agjentëve',
-      admin: { position: 'sidebar', description: 'Nuk del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).' },
-    },
-    {
       name: 'readiness',
       type: 'ui',
       admin: { position: 'sidebar', components: { Field: './components/admin/ProductAdmin#SeoChecklist' } },
@@ -125,6 +117,49 @@ export const Products: CollectionConfig = {
         {
           label: 'Bazë',
           fields: [
+            {
+              // Up top so the office sees them at once: where the product is sold and how.
+              type: 'collapsible',
+              label: 'Agjentët: ku shitet dhe si shitet',
+              admin: { initCollapsed: false },
+              fields: [
+                {
+                  // Shown in the agents' tablet catalogue (/agjent) but never on the website.
+                  name: 'agentOnly',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Vetëm në katalogun e agjentëve',
+                  admin: { description: 'Me tik: produkti NUK del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).' },
+                },
+                {
+                  // Cannulas, needles…: the agent can sell a whole box or single pieces.
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'sellByPiece',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      label: 'Shitet edhe me copë (jo vetëm me kuti)',
+                      admin: { description: 'P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi te “Çmimi dhe stoku” vlen për kutinë.' },
+                    },
+                    {
+                      name: 'piecesPerBox',
+                      type: 'number',
+                      min: 1,
+                      label: 'Copë në një kuti',
+                      admin: { condition: (data) => Boolean(data?.sellByPiece) },
+                    },
+                    {
+                      name: 'piecePrice',
+                      type: 'number',
+                      min: 0,
+                      label: 'Çmimi për copë (€)',
+                      admin: { condition: (data) => Boolean(data?.sellByPiece), description: 'Bosh = çmimi i kutisë ÷ copët në kuti.' },
+                    },
+                  ],
+                },
+              ],
+            },
             {
               name: 'name',
               type: 'text',
@@ -240,33 +275,6 @@ export const Products: CollectionConfig = {
                   label: 'Çmimi i blerjes (€)',
                   access: { read: adminOnly, create: adminOnly, update: adminOnly },
                   admin: { description: 'Vetëm për ty — nuk del askund në faqe. Llogarit marzhën.' },
-                },
-              ],
-            },
-            {
-              // Cannulas, needles…: the agent can sell a whole box or single pieces.
-              type: 'row',
-              fields: [
-                {
-                  name: 'sellByPiece',
-                  type: 'checkbox',
-                  defaultValue: false,
-                  label: 'Shitet edhe me copë',
-                  admin: { description: 'P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi lart vlen për kutinë.' },
-                },
-                {
-                  name: 'piecesPerBox',
-                  type: 'number',
-                  min: 1,
-                  label: 'Copë në një kuti',
-                  admin: { condition: (data) => Boolean(data?.sellByPiece) },
-                },
-                {
-                  name: 'piecePrice',
-                  type: 'number',
-                  min: 0,
-                  label: 'Çmimi për copë (€)',
-                  admin: { condition: (data) => Boolean(data?.sellByPiece), description: 'Bosh = çmimi i kutisë ÷ copët në kuti.' },
                 },
               ],
             },
