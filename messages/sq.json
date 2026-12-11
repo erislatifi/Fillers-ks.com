@@ -481,12 +481,12 @@
       "pickClinic": "Te cila klinikë je?"
     },
     "clinics": {
-      "title": "Klinikat e mia",
+      "title": "Klinikat (të gjithë agjentët)",
       "search": "Kërko klinikë…",
       "new": "Klinikë e re",
       "empty": "S'ka klinika.",
       "startVisit": "Fillo vizitën",
-      "history": "Porositë e kaluara",
+      "history": "Porositë e mia të kaluara",
       "noHistory": "S'ka porosi ende.",
       "reorder": "Përsërit këtë porosi",
       "visits": "Vizitat",
@@ -503,7 +503,10 @@
       "address": "Adresa",
       "save": "Ruaj klinikën",
       "cancel": "Anulo",
-      "required": "Plotëso emrin e klinikës, personin dhe telefonin."
+      "required": "Plotëso emrin e klinikës, personin dhe telefonin.",
+      "exists": "Kjo klinikë mund të jetë e regjistruar tashmë:",
+      "useThis": "Përdore këtë",
+      "registeredBy": "regjistroi {name}"
     },
     "catalog": {
       "title": "Katalogu",

@@ -51,6 +51,10 @@ export type AgentClinic = {
   email: string | null;
   city: string | null;
   address: string | null;
+  /** Who registered it (every agent sees every clinic, so nobody registers it twice). */
+  agentName?: string | null;
+  /** Registered by this agent. */
+  mine?: boolean;
 };
 
 export type AgentOrderSummary = {

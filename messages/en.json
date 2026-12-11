@@ -481,12 +481,12 @@
       "pickClinic": "Which clinic are you at?"
     },
     "clinics": {
-      "title": "My clinics",
+      "title": "Clinics (all agents)",
       "search": "Search clinic…",
       "new": "New clinic",
       "empty": "No clinics.",
       "startVisit": "Start visit",
-      "history": "Past orders",
+      "history": "My past orders",
       "noHistory": "No orders yet.",
       "reorder": "Repeat this order",
       "visits": "Visits",
@@ -503,7 +503,10 @@
       "address": "Address",
       "save": "Save clinic",
       "cancel": "Cancel",
-      "required": "Fill in the clinic name, contact person and phone."
+      "required": "Fill in the clinic name, contact person and phone.",
+      "exists": "This clinic may already be registered:",
+      "useThis": "Use this one",
+      "registeredBy": "registered by {name}"
     },
     "catalog": {
       "title": "Catalogue",

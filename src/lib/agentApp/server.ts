@@ -19,7 +19,7 @@ export async function getAgent(): Promise<{ payload: Payload; agent: User } | { 
 // Uncropped product photo (the tablet shows it whole, like the website).
 const imageUrl = (m: number | Media | null | undefined) => productImageUrl(m);
 
-export const toClinic = (c: Customer): AgentClinic => ({
+export const toClinic = (c: Customer, agentId?: number): AgentClinic => ({
   id: c.id,
   clinicName: c.clinicName,
   fullName: c.fullName,
@@ -27,6 +27,8 @@ export const toClinic = (c: Customer): AgentClinic => ({
   email: c.email?.endsWith(NO_EMAIL_DOMAIN) ? null : c.email,
   city: c.city ?? null,
   address: c.address ?? null,
+  agentName: c.agent && typeof c.agent === "object" ? c.agent.fullName || c.agent.email : null,
+  mine: agentId !== undefined && (typeof c.agent === "object" && c.agent ? c.agent.id : c.agent) === agentId,
 });
 
 /** Price of one piece: the one set on the product, else the box price ÷ pieces in the box. */
@@ -48,7 +50,8 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
     payload.find({ collection: "brands", where: { visible: { not_equals: false } }, limit: 300, depth: 1, locale: "sq", sort: "name" }),
     payload.find({ collection: "categories", where: { visible: { not_equals: false } }, limit: 100, depth: 0, locale: "sq", sort: "_order" }),
     payload.find({ collection: "products", where: AGENT_VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "_order" }),
-    payload.find({ collection: "customers", where: { agent: { equals: agent.id } }, limit: 1000, depth: 0, sort: "clinicName" }),
+    // Every clinic, whoever registered it — a clinic is registered once and all agents use it.
+    payload.find({ collection: "customers", limit: 3000, depth: 1, sort: "clinicName", select: { clinicName: true, fullName: true, phone: true, email: true, city: true, address: true, agent: true }, populate: { users: { fullName: true, email: true } } }),
     payload.find({ collection: "orders", where: { agent: { equals: agent.id } }, limit: 300, depth: 0, sort: "-createdAt" }),
     payload.find({
       collection: "visits",
@@ -104,7 +107,7 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       piecesPerBox: p.sellByPiece ? p.piecesPerBox ?? null : null,
       piecePrice: p.sellByPiece ? piecePriceOf(p) : null,
     })),
-    clinics: clinics.docs.map(toClinic),
+    clinics: clinics.docs.map((c) => toClinic(c as Customer, agent.id)),
     orders: orders.docs.map(
       (o): AgentOrderSummary => ({
         id: o.id,

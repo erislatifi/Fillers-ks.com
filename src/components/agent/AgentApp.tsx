@@ -555,6 +555,8 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
       )}
       {modal?.kind === "newClinic" && (
         <NewClinicModal
+          clinics={clinics}
+          onUse={(c) => (modal.thenVisit ? startVisit(c) : setModal({ kind: "clinic", key: clinicKey(c) }))}
           onClose={() => setModal(null)}
           onSave={(d) => {
             const c = addClinic(d);
@@ -708,7 +710,7 @@ function ClinicsView({ clinics, onOpen, onNew, compact }: { clinics: AgentClinic
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-pale font-display text-[16px] font-semibold text-accent-deep">{c.clinicName.slice(0, 2).toUpperCase()}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[17px] font-semibold text-ink">{c.clinicName}</span>
-                  <span className="block truncate text-[14px] text-ink-soft">{c.fullName}{c.city ? ` · ${c.city}` : ""}{c.id === null ? ` · ${t("pendingSync")}` : ""}</span>
+                  <span className="block truncate text-[14px] text-ink-soft">{c.fullName}{c.city ? ` · ${c.city}` : ""}{c.agentName && !c.mine ? ` · ${c.agentName}` : ""}{c.id === null ? ` · ${t("pendingSync")}` : ""}</span>
                 </span>
               </button>
             </li>
@@ -831,11 +833,52 @@ function PlanModal({ clinics, initial, onClose, onSave }: { clinics: AgentClinic
   );
 }
 
-function NewClinicModal({ onClose, onSave }: { onClose: () => void; onSave: (d: { clinicName: string; fullName: string; phone: string; email?: string; city?: string; address?: string }) => void }) {
+// Words of a clinic name without accents and filler words ("Klinika", "Dental", "Dr"…).
+const STOP = new Set(["klinika", "klinik", "klinike", "clinic", "dental", "dent", "dr", "estetika", "estetike", "aesthetic", "aesthetics", "studio", "center", "qendra", "e", "i", "te", "and"]);
+const nameWords = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !STOP.has(w));
+// "Vlora" ≈ "Vlorës": every typed word shares its first 4 letters with a word of the clinic.
+const similarName = (typed: string[], clinic: string) => {
+  const words = nameWords(clinic);
+  return typed.length > 0 && typed.every((t) => words.some((w) => w.slice(0, 4) === t.slice(0, 4)));
+};
+const phoneKey = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "").slice(-8);
+
+function NewClinicModal({
+  clinics,
+  onUse,
+  onClose,
+  onSave,
+}: {
+  clinics: AgentClinic[];
+  onUse: (c: AgentClinic) => void;
+  onClose: () => void;
+  onSave: (d: { clinicName: string; fullName: string; phone: string; email?: string; city?: string; address?: string }) => void;
+}) {
   const t = useTranslations("agentApp.clinicForm");
   const [f, setF] = useState({ clinicName: "", fullName: "", phone: "", email: "", city: "", address: "" });
   const [error, setError] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
+  // Already registered (by anyone)? Same phone, same email, or a very similar name.
+  const matches = useMemo(() => {
+    const typed = nameWords(f.clinicName);
+    const phone = phoneKey(f.phone);
+    const email = f.email.trim().toLowerCase();
+    if (!typed.length && phone.length < 6 && !email) return [];
+    return clinics
+      .filter(
+        (c) =>
+          (phone.length >= 6 && phoneKey(c.phone) === phone) ||
+          (email && c.email?.toLowerCase() === email) ||
+          similarName(typed, c.clinicName),
+      )
+      .slice(0, 5);
+  }, [clinics, f.clinicName, f.phone, f.email]);
   return (
     <Sheet title={t("title")} onClose={onClose}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -846,6 +889,25 @@ function NewClinicModal({ onClose, onSave }: { onClose: () => void; onSave: (d: 
         <input value={f.city} onChange={set("city")} placeholder={t("city")} className={input} />
         <input value={f.address} onChange={set("address")} placeholder={t("address")} className={input} />
       </div>
+      {matches.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+          <p className="text-[15px] font-semibold text-amber-900">{t("exists")}</p>
+          <ul className="mt-2 space-y-2">
+            {matches.map((c) => (
+              <li key={clinicKey(c)} className="flex items-center gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-semibold text-ink">{c.clinicName}</span>
+                  <span className="block truncate text-[13px] text-ink-soft">
+                    {[c.fullName, c.city, c.phone].filter(Boolean).join(" · ")}
+                    {c.agentName ? ` · ${t("registeredBy", { name: c.agentName })}` : ""}
+                  </span>
+                </span>
+                <button onClick={() => onUse(c)} className="h-12 shrink-0 rounded-xl bg-ink px-4 text-[15px] font-semibold text-paper">{t("useThis")}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {error && <p className="mt-3 rounded-xl bg-accent-pale px-4 py-3 text-[15px] text-accent-deep">{t("required")}</p>}
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button onClick={onClose} className="h-14 rounded-2xl border border-line text-[17px] font-semibold text-ink">{t("cancel")}</button>

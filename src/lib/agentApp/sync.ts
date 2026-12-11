@@ -32,13 +32,18 @@ async function clinicOp(ctx: Ctx, op: ClinicOp): Promise<SyncResult> {
   if (!d.clinicName?.trim() || !d.fullName?.trim() || !d.phone?.trim()) return { clientId: op.clientId, ok: false, error: "missing-fields" };
   const email = d.email?.trim().toLowerCase() || `klinika-${op.clientId.slice(0, 12).toLowerCase()}${NO_EMAIL_DOMAIN}`;
 
-  // Same clinic synced twice, or a clinic that already registered on the website.
+  // Same clinic synced twice, already registered by another agent (same email or phone),
+  // or one that registered on the website: use that one — every agent shares the clinic list.
+  const digits = d.phone.replace(/\D/g, "").slice(-8);
   const existing = await payload.find({ collection: "customers", where: { email: { equals: email } }, limit: 1, depth: 0 });
-  const found = existing.docs[0];
+  let found: (typeof existing.docs)[number] | undefined = existing.docs[0];
+  if (!found && digits.length >= 6) {
+    // Phones are typed in many ways (+383 44 111 222, 044111222), so compare the last 8 digits.
+    const all = await payload.find({ collection: "customers", limit: 5000, depth: 0, pagination: false, select: { phone: true, agent: true } });
+    found = all.docs.find((c) => (c.phone ?? "").replace(/\D/g, "").slice(-8) === digits) as typeof found;
+  }
   if (found) {
-    const owner = idOf(found.agent);
-    if (owner && owner !== agent.id) return { clientId: op.clientId, ok: false, error: "clinic-other-agent" };
-    if (!owner) await payload.update({ collection: "customers", id: found.id, data: { agent: agent.id } });
+    if (!idOf(found.agent)) await payload.update({ collection: "customers", id: found.id, data: { agent: agent.id } });
     ctx.clinics.set(op.clientId, found.id);
     return { clientId: op.clientId, ok: true, id: found.id };
   }
@@ -116,7 +121,7 @@ async function orderOp(ctx: Ctx, op: OrderOp): Promise<SyncResult> {
   if (!customerId) return { clientId: op.clientId, ok: false, error: "clinic-missing" };
   const clinic = await payload.findByID({ collection: "customers", id: customerId, depth: 0 }).catch(() => null);
   if (!clinic) return { clientId: op.clientId, ok: false, error: "clinic-missing" };
-  if (idOf(clinic.agent) !== agent.id) return { clientId: op.clientId, ok: false, error: "clinic-other-agent" };
+  // Any agent may order for any clinic; the order (and its commission) belongs to the agent who sold it.
   if (!d.items?.length) return { clientId: op.clientId, ok: false, error: "empty-cart" };
 
   // The catalogue price always comes from the database. The agent may set the price they agreed with
