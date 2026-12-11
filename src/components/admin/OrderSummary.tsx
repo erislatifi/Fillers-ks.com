@@ -82,7 +82,30 @@ function useAgentName(agent: OrderData['agent']) {
  * the prices they were sold at, totals — plus big status buttons and the print links. The detailed
  * fields stay below (collapsed) for corrections.
  */
+/** If the overview ever fails on an order, hide it and keep the order page working. */
+class SummaryBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: unknown) {
+    console.error('[OrderSummary]', error)
+  }
+  render() {
+    if (this.state.failed) return <p className="fk-osum__hint">Përmbledhja s’u shfaq për këtë porosi — të dhënat janë më poshtë.</p>
+    return this.props.children
+  }
+}
+
 export function OrderSummary() {
+  return (
+    <SummaryBoundary>
+      <OrderSummaryInner />
+    </SummaryBoundary>
+  )
+}
+
+function OrderSummaryInner() {
   const { id } = useDocumentInfo()
   const [fields] = useAllFormFields()
   const { submit } = useForm()

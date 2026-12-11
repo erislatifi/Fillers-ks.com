@@ -436,7 +436,8 @@ a.nav__link:hover {
   background: #fff;
   border: 1px solid var(--fk-line);
   border-radius: 16px;
-  overflow: hidden;
+  /* Scroll sideways when the columns don't fit (hidden cut off the right-hand columns). */
+  overflow-x: auto;
   box-shadow: var(--fk-shadow);
 }
 
