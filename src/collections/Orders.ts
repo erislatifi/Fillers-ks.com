@@ -407,6 +407,17 @@ export const Orders: CollectionConfig = {
                 { name: 'price', type: 'number', required: true, label: 'Çmimi (€)' },
                 { name: 'quantity', type: 'number', required: true, min: 1, label: 'Sasia' },
                 {
+                  // Products sold both ways (cannulas, needles): a whole box or single pieces.
+                  name: 'unit',
+                  type: 'select',
+                  defaultValue: 'box',
+                  label: 'Njësia',
+                  options: [
+                    { label: 'Kuti / copë e plotë', value: 'box' },
+                    { label: 'Copë (nga kutia)', value: 'piece' },
+                  ],
+                },
+                {
                   // Catalogue price when the order was made; differs from "Çmimi" when the agent agreed
                   // another price with the clinic. Empty for "Kërko ofertë" products.
                   name: 'listPrice',

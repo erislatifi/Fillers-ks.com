@@ -48,6 +48,7 @@ export const Products: CollectionConfig = {
         : ({
             and: [
               { visible: { not_equals: false } },
+              { agentOnly: { not_equals: true } },
               { 'brand.visible': { not_equals: false } },
               { 'category.visible': { not_equals: false } },
             ],
@@ -60,6 +61,14 @@ export const Products: CollectionConfig = {
       defaultValue: true,
       label: 'I dukshëm në faqe',
       admin: { position: 'sidebar', description: 'Hiqe tikun për ta fshehur pa e fshirë.' },
+    },
+    {
+      // Shown in the agents' tablet catalogue (/agjent) but never on the website.
+      name: 'agentOnly',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Vetëm në katalogun e agjentëve',
+      admin: { position: 'sidebar', description: 'Nuk del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).' },
     },
     {
       name: 'readiness',
@@ -234,6 +243,33 @@ export const Products: CollectionConfig = {
                 },
               ],
             },
+            {
+              // Cannulas, needles…: the agent can sell a whole box or single pieces.
+              type: 'row',
+              fields: [
+                {
+                  name: 'sellByPiece',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Shitet edhe me copë',
+                  admin: { description: 'P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi lart vlen për kutinë.' },
+                },
+                {
+                  name: 'piecesPerBox',
+                  type: 'number',
+                  min: 1,
+                  label: 'Copë në një kuti',
+                  admin: { condition: (data) => Boolean(data?.sellByPiece) },
+                },
+                {
+                  name: 'piecePrice',
+                  type: 'number',
+                  min: 0,
+                  label: 'Çmimi për copë (€)',
+                  admin: { condition: (data) => Boolean(data?.sellByPiece), description: 'Bosh = çmimi i kutisë ÷ copët në kuti.' },
+                },
+              ],
+            },
             { name: 'margin', type: 'ui', admin: { components: { Field: './components/admin/ProductAdmin#MarginInfo' } } },
             {
               type: 'row',
@@ -242,7 +278,7 @@ export const Products: CollectionConfig = {
                   name: 'stockQuantity',
                   type: 'number',
                   label: 'Sasia në stok (copë)',
-                  admin: { description: 'Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret.' },
+                  admin: { description: 'Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret. Për produktet me copë: numëro kutitë (copët zbresin pjesë kutie).' },
                 },
                 {
                   name: 'lowStockThreshold',

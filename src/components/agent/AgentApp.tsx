@@ -4,15 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BrandMark } from "@/components/BrandMark";
 import { BagIcon, BuildingIcon, CheckCircleIcon, CloseIcon, MapPinIcon, PlusIcon, SearchIcon, SparkleIcon, TruckIcon } from "@/components/icons";
-import type { AgentClinic, AgentOrderSummary, AgentVisit, SyncOp, SyncResult } from "@/lib/agentApp/types";
+import type { AgentClinic, AgentOrderSummary, AgentVisit, SaleUnit, SyncOp, SyncResult } from "@/lib/agentApp/types";
 import { CatalogView } from "./CatalogView";
 import { CartView, type OrderDetails } from "./CartView";
+import { PanelView } from "./PanelView";
 import {
   clinicKey,
   emptyState,
   eur,
   fmtDate,
   fmtTime,
+  lineKey,
   loadState,
   mergedClinics,
   mergedVisits,
@@ -21,10 +23,11 @@ import {
   saveState,
   timeSlots,
   type AgentState,
+  type CartLine,
 } from "./store";
 
 const FIFTEEN_MIN = 15 * 60 * 1000;
-type Tab = "day" | "clinics" | "catalog" | "cart" | "sent";
+type Tab = "day" | "clinics" | "catalog" | "cart" | "panel";
 
 /** One GPS reading, or null (no permission / no signal within 15 s). */
 function readPosition(): Promise<{ lat: number; lng: number; accuracy: number } | null> {
@@ -324,21 +327,30 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
     [enqueue, sync],
   );
 
-  const setQuantity = (productId: number, quantity: number) =>
-    setState((s) => ({
-      ...s,
-      cart: quantity <= 0 ? s.cart.filter((l) => l.productId !== productId) : s.cart.some((l) => l.productId === productId) ? s.cart.map((l) => (l.productId === productId ? { ...l, quantity } : l)) : [...s.cart, { productId, quantity }],
-    }));
-  const setPrice = (productId: number, price: number | undefined) =>
-    setState((s) => ({ ...s, cart: s.cart.map((l) => (l.productId === productId ? { ...l, price } : l)) }));
-  const addToCart = (productId: number, quantity: number) => {
-    const current = state.cart.find((l) => l.productId === productId)?.quantity ?? 0;
-    setQuantity(productId, current + quantity);
+  // Lines are keyed by product + unit (box / piece), so one product can be in the order both ways.
+  const setQuantity = (key: string, quantity: number) =>
+    setState((s) => {
+      const exists = s.cart.some((l) => lineKey(l) === key);
+      if (quantity <= 0) return { ...s, cart: s.cart.filter((l) => lineKey(l) !== key) };
+      if (exists) return { ...s, cart: s.cart.map((l) => (lineKey(l) === key ? { ...l, quantity } : l)) };
+      const [id, unit] = key.split(":");
+      return { ...s, cart: [...s.cart, { productId: Number(id), quantity, ...(unit === "piece" ? { unit: "piece" as const } : {}) }] };
+    });
+  const setPrice = (key: string, price: number | undefined) =>
+    setState((s) => ({ ...s, cart: s.cart.map((l) => (lineKey(l) === key ? { ...l, price } : l)) }));
+  const addToCart = (productId: number, quantity: number, unit: SaleUnit = "box") => {
+    const key = lineKey({ productId, unit });
+    const current = state.cart.find((l) => lineKey(l) === key)?.quantity ?? 0;
+    setQuantity(key, current + quantity);
   };
 
   const submitOrder = (d: OrderDetails) => {
     const clientId = newId();
-    const total = state.cart.reduce((sum, l) => sum + (l.price ?? state.bootstrap?.products.find((p) => p.id === l.productId)?.price ?? 0) * l.quantity, 0) * (1 - d.discountPercent / 100);
+    const unitPrice = (l: CartLine) => {
+      const p = state.bootstrap?.products.find((x) => x.id === l.productId);
+      return l.price ?? (l.unit === "piece" ? p?.piecePrice : p?.price) ?? 0;
+    };
+    const total = state.cart.reduce((sum, l) => sum + unitPrice(l) * l.quantity, 0) * (1 - d.discountPercent / 100);
     enqueue(
       {
         type: "order",
@@ -360,7 +372,7 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
       (s) => ({ ...s, cart: [], sentOrders: [{ clientId, clinicName: d.clinic.clinicName, total, at: new Date().toISOString() }, ...s.sentOrders].slice(0, 100) }),
     );
     showToast(t("cart.submitted"));
-    setTab("sent");
+    setTab("panel");
     setTimeout(sync, 300);
   };
 
@@ -371,10 +383,17 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
       ...s,
       cart: o.items
         .filter((i) => i.productId && products.has(i.productId))
+        .filter((i) => i.unit !== "piece" || products.get(i.productId!)!.sellByPiece)
         .map((i) => {
           const p = products.get(i.productId!)!;
-          const price = p.quoteOnly || i.price !== p.price ? i.price : undefined;
-          return { productId: i.productId!, quantity: i.quantity, ...(price !== undefined ? { price } : {}) };
+          const list = i.unit === "piece" ? p.piecePrice : p.quoteOnly ? null : p.price;
+          const price = list === null || i.price !== list ? i.price : undefined;
+          return {
+            productId: i.productId!,
+            quantity: i.quantity,
+            ...(i.unit === "piece" ? { unit: "piece" as const } : {}),
+            ...(price !== undefined ? { price } : {}),
+          };
         }),
     }));
     setModal(null);
@@ -481,7 +500,12 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
             onSubmit={submitOrder}
           />
         )}
-        {tab === "sent" && <SentView orders={state.sentOrders} queue={state.queue} />}
+        {tab === "panel" && (
+          <PanelView agentId={agentId} online={online}>
+            {/* Orders still waiting to be sent from this tablet (or that failed) stay on top. */}
+            <SentView orders={state.sentOrders.filter((o) => !o.result?.ok || state.queue.some((q) => q.clientId === o.clientId))} queue={state.queue} />
+          </PanelView>
+        )}
         {tab === "day" && <OfflinePhotos urls={[...data.products.flatMap((p) => p.images), ...data.brands.map((b) => b.logo).filter((u): u is string => Boolean(u))]} />}
         {tab === "day" && (
           <button onClick={logout} className="mt-8 text-[14px] text-ink-faint underline">{t("status.logout")}</button>
@@ -496,7 +520,7 @@ export function AgentApp({ agentId, agentName }: { agentId: number; agentName: s
             ["clinics", t("nav.clinics"), <BuildingIcon key="i" className="h-6 w-6" />],
             ["catalog", t("nav.catalog"), <SparkleIcon key="i" className="h-6 w-6" />],
             ["cart", `${t("nav.cart")}${cartCount ? ` (${cartCount})` : ""}`, <BagIcon key="i" className="h-6 w-6" />],
-            ["sent", t("nav.sent"), <TruckIcon key="i" className="h-6 w-6" />],
+            ["panel", t("nav.panel"), <TruckIcon key="i" className="h-6 w-6" />],
           ] as const
         ).map(([key, label, icon]) => (
           <button key={key} onClick={() => setTab(key)} className={`flex h-20 flex-col items-center justify-center gap-1 text-[13px] font-semibold ${tab === key ? "text-accent-deep" : "text-ink-soft"}`}>
@@ -694,12 +718,11 @@ function ClinicsView({ clinics, onOpen, onNew, compact }: { clinics: AgentClinic
 function SentView({ orders, queue }: { orders: AgentState["sentOrders"]; queue: SyncOp[] }) {
   const t = useTranslations("agentApp");
   const waiting = new Set(queue.map((o) => o.clientId));
+  if (orders.length === 0) return null;
   return (
     <div>
       <h2 className="font-display text-2xl font-semibold text-ink">{t("sent.title")}</h2>
-      {orders.length === 0 ? (
-        <p className="mt-4 text-[16px] text-ink-soft">{t("sent.empty")}</p>
-      ) : (
+      {(
         <ul className="mt-4 space-y-3">
           {orders.map((o) => {
             const r = o.result;

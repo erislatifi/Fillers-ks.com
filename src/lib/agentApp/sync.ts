@@ -1,11 +1,11 @@
 import crypto from "crypto";
 import type { Payload } from "payload";
-import { isPublicProduct } from "@/lib/payload";
+import { isAgentCatalogProduct } from "@/lib/payload";
 import { quoteShipping } from "@/lib/shipping";
 import { HOME_COUNTRY } from "@/lib/countries";
 import { checkoutChoices } from "@/lib/checkout";
 import type { Order, User } from "@/payload-types";
-import { NO_EMAIL_DOMAIN } from "./server";
+import { NO_EMAIL_DOMAIN, piecePriceOf } from "./server";
 import type { ClinicOp, LocationOp, OrderOp, SyncOp, SyncResult, VisitOp } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -126,17 +126,24 @@ async function orderOp(ctx: Ctx, op: OrderOp): Promise<SyncResult> {
   for (const line of d.items) {
     const quantity = Math.floor(Number(line.quantity));
     const product = await payload.findByID({ collection: "products", id: line.productId, depth: 1 }).catch(() => null);
-    if (!product || !isPublicProduct(product) || !(quantity >= 1 && quantity <= 999)) {
+    if (!product || !isAgentCatalogProduct(product) || !(quantity >= 1 && quantity <= 9999)) {
       return { clientId: op.clientId, ok: false, error: "unavailable" };
     }
-    const listPrice = product.quoteOnly ? null : product.price ?? 0;
+    // Box (default) or single pieces for products sold both ways (cannulas, needles…).
+    const byPiece = line.unit === "piece";
+    if (byPiece && !(product.sellByPiece && product.piecesPerBox && product.piecesPerBox > 1)) {
+      return { clientId: op.clientId, ok: false, error: "unavailable" };
+    }
+    const listPrice = byPiece ? piecePriceOf(product) : product.quoteOnly ? null : product.price ?? 0;
     const agreed = line.price === undefined || line.price === null ? null : round2(Number(line.price));
     if (agreed !== null && !(agreed >= 0 && agreed <= 1_000_000)) return { clientId: op.clientId, ok: false, error: "price" };
     const price = agreed ?? listPrice;
-    if (price === null || (product.quoteOnly && !(price > 0))) return { clientId: op.clientId, ok: false, error: "price" };
+    if (price === null || (listPrice === null && !(price > 0))) return { clientId: op.clientId, ok: false, error: "price" };
     items.push({
       product: product.id,
-      name: product.name,
+      // "(copë)" in the name so the invoice, packing slip and emails show it without extra columns.
+      name: byPiece ? `${product.name} (copë)` : product.name,
+      unit: byPiece ? ("piece" as const) : ("box" as const),
       brandName: typeof product.brand === "object" && product.brand ? product.brand.name : undefined,
       size: product.size ?? undefined,
       price,

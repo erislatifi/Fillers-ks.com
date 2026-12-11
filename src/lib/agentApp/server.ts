@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import type { Payload } from "payload";
-import { getPayloadClient, isPublicProduct, VISIBLE } from "@/lib/payload";
+import { AGENT_VISIBLE, getPayloadClient, isAgentCatalogProduct } from "@/lib/payload";
 import { logoUrl } from "@/components/media";
 import { productImageUrl } from "@/components/ProductImage";
 import { checkoutChoices, paymentsFor, type DeliveryMethod } from "@/lib/checkout";
@@ -29,6 +29,14 @@ export const toClinic = (c: Customer): AgentClinic => ({
   address: c.address ?? null,
 });
 
+/** Price of one piece: the one set on the product, else the box price ÷ pieces in the box. */
+export function piecePriceOf(p: Pick<Product, "sellByPiece" | "piecesPerBox" | "piecePrice" | "price" | "quoteOnly">): number | null {
+  if (!p.sellByPiece || !p.piecesPerBox || p.piecesPerBox <= 1) return null;
+  if (typeof p.piecePrice === "number" && p.piecePrice > 0) return p.piecePrice;
+  if (p.quoteOnly || !p.price) return null;
+  return Math.round((p.price / p.piecesPerBox) * 100) / 100;
+}
+
 /** Clinics created on the tablet without an email get a placeholder login on this domain. */
 export const NO_EMAIL_DOMAIN = "@pa-email.fillers-ks.com";
 
@@ -39,7 +47,7 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
     payload.findGlobal({ slug: "site-settings", depth: 0 }),
     payload.find({ collection: "brands", where: { visible: { not_equals: false } }, limit: 300, depth: 1, locale: "sq", sort: "name" }),
     payload.find({ collection: "categories", where: { visible: { not_equals: false } }, limit: 100, depth: 0, locale: "sq", sort: "_order" }),
-    payload.find({ collection: "products", where: VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "_order" }),
+    payload.find({ collection: "products", where: AGENT_VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "_order" }),
     payload.find({ collection: "customers", where: { agent: { equals: agent.id } }, limit: 1000, depth: 0, sort: "clinicName" }),
     payload.find({ collection: "orders", where: { agent: { equals: agent.id } }, limit: 300, depth: 0, sort: "-createdAt" }),
     payload.find({
@@ -74,7 +82,7 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       type: b.type ?? "injectable",
     })),
     categories: categories.docs.map((c) => ({ slug: c.slug, name: c.name })),
-    products: products.docs.filter((p: Product) => isPublicProduct(p)).map((p: Product) => ({
+    products: products.docs.filter((p: Product) => isAgentCatalogProduct(p)).map((p: Product) => ({
       id: p.id,
       slug: p.slug,
       name: p.name,
@@ -91,6 +99,10 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       images: (p.images ?? []).map(imageUrl).filter((u): u is string => Boolean(u)),
       bestSeller: Boolean(p.bestSeller),
       newArrival: Boolean(p.newArrival),
+      agentOnly: Boolean(p.agentOnly),
+      sellByPiece: Boolean(p.sellByPiece && p.piecesPerBox && p.piecesPerBox > 1),
+      piecesPerBox: p.sellByPiece ? p.piecesPerBox ?? null : null,
+      piecePrice: p.sellByPiece ? piecePriceOf(p) : null,
     })),
     clinics: clinics.docs.map(toClinic),
     orders: orders.docs.map(
@@ -102,7 +114,7 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
         total: o.total ?? o.subtotal ?? 0,
         customerId: rel(o.customer),
         clinicName: o.clinicName,
-        items: (o.items ?? []).map((i) => ({ productId: rel(i.product), name: i.name, quantity: i.quantity, price: i.price })),
+        items: (o.items ?? []).map((i) => ({ productId: rel(i.product), name: i.name, quantity: i.quantity, price: i.price, unit: i.unit === "piece" ? "piece" : "box" })),
       }),
     ),
     visits: visits.docs.map(

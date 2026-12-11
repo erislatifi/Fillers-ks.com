@@ -274,6 +274,7 @@ export interface Order {
     size?: string | null;
     price: number;
     quantity: number;
+    unit?: ('box' | 'piece') | null;
     listPrice?: number | null;
     /**
      * Vendoset vetë; mund ta ndryshosh për këtë porosi.
@@ -471,6 +472,10 @@ export interface Product {
    */
   visible?: boolean | null;
   /**
+   * Nuk del në faqe — vetëm te tableti i agjentëve (fillers-ks.com/agjent).
+   */
+  agentOnly?: boolean | null;
+  /**
    * Bosh = vlen komisioni standard i agjentit.
    */
   commissionRate?: number | null;
@@ -546,7 +551,16 @@ export interface Product {
    */
   costPrice?: number | null;
   /**
-   * Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret.
+   * P.sh. kanyla, gjilpëra: agjenti zgjedh “Kuti” ose “Copë”. Çmimi lart vlen për kutinë.
+   */
+  sellByPiece?: boolean | null;
+  piecesPerBox?: number | null;
+  /**
+   * Bosh = çmimi i kutisë ÷ copët në kuti.
+   */
+  piecePrice?: number | null;
+  /**
+   * Bosh = nuk numërohet. Me sasi, statusi ndryshon vetë dhe çdo porosi e zbret. Për produktet me copë: numëro kutitë (copët zbresin pjesë kutie).
    */
   stockQuantity?: number | null;
   /**
@@ -1232,6 +1246,7 @@ export interface OrdersSelect<T extends boolean = true> {
         size?: T;
         price?: T;
         quantity?: T;
+        unit?: T;
         listPrice?: T;
         commissionRate?: T;
         commission?: T;
@@ -1351,6 +1366,7 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   _order?: T;
   visible?: T;
+  agentOnly?: T;
   commissionRate?: T;
   quoteOnly?: T;
   bestSeller?: T;
@@ -1373,6 +1389,9 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   compareAtPrice?: T;
   costPrice?: T;
+  sellByPiece?: T;
+  piecesPerBox?: T;
+  piecePrice?: T;
   stockQuantity?: T;
   lowStockThreshold?: T;
   stockStatus?: T;

@@ -51,6 +51,41 @@ export type AgentStats = {
   recent: { id: number; orderNumber: string; clinic: string; city: string; date: string; status: string; sales: number }[];
 };
 
+/** Every order of the period, with its products — for the tablet's "Paneli" (all orders, not just the last 8). */
+export type AgentOrderRow = {
+  id: number;
+  orderNumber: string;
+  clinic: string;
+  city: string;
+  date: string;
+  status: string;
+  total: number;
+  source: "tablet" | "website";
+  items: { name: string; quantity: number; price: number }[];
+};
+
+export async function listAgentOrders(payload: Payload, agentId: number, period: PeriodKey): Promise<AgentOrderRow[]> {
+  const start = periodStart(period);
+  const where: Where = start
+    ? { and: [{ agent: { equals: agentId } }, { createdAt: { greater_than_equal: start.toISOString() } }] }
+    : { agent: { equals: agentId } };
+  const { docs } = await payload.find({ collection: "orders", where, limit: 500, depth: 1, sort: "-createdAt" });
+  return (docs as Order[]).map((o) => {
+    const customer = o.customer && typeof o.customer === "object" ? o.customer : null;
+    return {
+      id: o.id,
+      orderNumber: o.orderNumber ?? String(o.id),
+      clinic: o.clinicName,
+      city: (o.city || customer?.city || "").trim(),
+      date: o.createdAt,
+      status: o.status ?? "pending",
+      total: o.total ?? o.subtotal ?? 0,
+      source: o.source === "agent_tablet" ? "tablet" : "website",
+      items: (o.items ?? []).map((i) => ({ name: i.name, quantity: i.quantity, price: i.price })),
+    };
+  });
+}
+
 function bump(map: Map<string, Row>, name: string, sales: number) {
   const row = map.get(name) ?? { name, sales: 0, orders: 0 };
   row.sales += sales;

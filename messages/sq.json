@@ -417,7 +417,8 @@
       "clinics": "Klinikat",
       "catalog": "Katalogu",
       "cart": "Porosia",
-      "sent": "Dërguar"
+      "sent": "Dërguar",
+      "panel": "Paneli"
     },
     "status": {
       "online": "Online",
@@ -521,7 +522,12 @@
       "size": "Paketimi",
       "brands": "Brendet",
       "origin": "Origjina",
-      "quoteOrder": "Pa çmim në katalog — çmimin e shkruan te porosia."
+      "quoteOrder": "Pa çmim në katalog — çmimin e shkruan te porosia.",
+      "byBox": "Kuti",
+      "byPiece": "Copë",
+      "boxInfo": "Kutia e plotë ({count} copë)",
+      "pieceInfo": "Copë të veçanta",
+      "agentOnly": "Vetëm për agjentët"
     },
     "cart": {
       "title": "Porosia",
@@ -557,7 +563,9 @@
       "resetPrice": "Ktheje",
       "quotePrice": "Shkruaje çmimin që u pajtuat me klinikën.",
       "lastPrice": "Herën e fundit: {price} — përdore",
-      "needPrice": "Shkruaje çmimin për “{name}”."
+      "needPrice": "Shkruaje çmimin për “{name}”.",
+      "unitBox": "Kuti · {count} copë",
+      "unitPiece": "Copë"
     },
     "sent": {
       "title": "Porositë nga tableti",
@@ -586,6 +594,67 @@
       "server-error": "Gabim në server — provohet prapë.",
       "login": "Hyr prapë.",
       "price": "Një produkt s'ka çmim të vlefshëm — kontrollo porosinë."
+    },
+    "panel": {
+      "title": "Paneli im",
+      "period": {
+        "month": "Ky muaj",
+        "3m": "3 muaj",
+        "year": "Ky vit",
+        "all": "Gjithçka"
+      },
+      "kpi": {
+        "sales": "Shitjet",
+        "orders": "Porositë",
+        "avg": "Mesatarja",
+        "clinics": "Klinikat"
+      },
+      "commission": {
+        "period": "Komisioni (periudha)",
+        "paid": "Paguar gjithsej",
+        "owed": "Për t’u paguar"
+      },
+      "months": "6 muajt e fundit",
+      "top": {
+        "clinics": "Klinikat kryesore",
+        "products": "Produktet kryesore",
+        "cities": "Qytetet"
+      },
+      "ordersCount": "{count} porosi",
+      "none": "Ende asgjë.",
+      "orders": {
+        "title": "Të gjitha porositë",
+        "search": "Kërko klinikë, numër ose produkt…",
+        "empty": "Asnjë porosi.",
+        "tablet": "tableti",
+        "website": "faqja",
+        "noItems": "Pa produkte të ruajtura."
+      },
+      "status": {
+        "all": "Të gjitha",
+        "pending": "Në pritje",
+        "confirmed": "Konfirmuar",
+        "ready": "Gati",
+        "fulfilled": "Dorëzuar",
+        "cancelled": "Anuluar"
+      },
+      "loading": "Duke ngarkuar…",
+      "refresh": "Rifresko",
+      "failed": "S’u ngarkua — provo prapë.",
+      "offlineCached": "Pa internet — të dhënat nga {time}.",
+      "offlineEmpty": "Pa internet — paneli hapet kur të kthehet interneti."
+    },
+    "pin": {
+      "title": "Shkruaj PIN-in",
+      "hint": "4 shifra",
+      "setTitle": "Zgjidh një PIN me 4 shifra",
+      "confirmTitle": "Shkruaje PIN-in prapë",
+      "setHint": "Me këtë PIN hapet aplikacioni në këtë tablet.",
+      "mismatch": "PIN-at nuk përputhen — provo prapë.",
+      "wrong": "PIN i gabuar — edhe {left} prova.",
+      "tooMany": "Shumë prova — hyr prapë me fjalëkalim.",
+      "forgot": "Kam harruar PIN-in (hyr me fjalëkalim)",
+      "delete": "Fshij"
     }
   },
   "seo": {

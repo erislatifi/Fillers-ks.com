@@ -5,14 +5,25 @@ import type { AppLocale } from "@/i18n/routing";
 // Anything unticked as "I dukshëm në faqe" in the admin never reaches the public site.
 // A product is also hidden when its brand or category is hidden.
 const SHOWN: Where = { visible: { not_equals: false } };
-export const VISIBLE: Where = {
+/** Products in the agents' tablet catalogue: everything visible, including "Vetëm në katalogun e agjentëve". */
+export const AGENT_VISIBLE: Where = {
   and: [SHOWN, { "brand.visible": { not_equals: false } }, { "category.visible": { not_equals: false } }],
 };
+/** Products on the website: visible ones, minus the agents-only catalogue. */
+export const VISIBLE: Where = {
+  and: [...(AGENT_VISIBLE.and as Where[]), { agentOnly: { not_equals: true } }],
+};
 
-/** Same rule as VISIBLE, for a product already loaded with depth ≥ 1. */
-export function isPublicProduct(p: { visible?: boolean | null; brand?: unknown; category?: unknown }) {
-  const hidden = (rel: unknown) => typeof rel === "object" && rel !== null && (rel as { visible?: boolean | null }).visible === false;
-  return p.visible !== false && !hidden(p.brand) && !hidden(p.category);
+const hiddenRel = (rel: unknown) => typeof rel === "object" && rel !== null && (rel as { visible?: boolean | null }).visible === false;
+
+/** Same rule as AGENT_VISIBLE, for a product already loaded with depth ≥ 1 (tablet orders). */
+export function isAgentCatalogProduct(p: { visible?: boolean | null; brand?: unknown; category?: unknown }) {
+  return p.visible !== false && !hiddenRel(p.brand) && !hiddenRel(p.category);
+}
+
+/** Same rule as VISIBLE (website), for a product already loaded with depth ≥ 1. */
+export function isPublicProduct(p: { visible?: boolean | null; agentOnly?: boolean | null; brand?: unknown; category?: unknown }) {
+  return isAgentCatalogProduct(p) && p.agentOnly !== true;
 }
 
 let payloadPromise: Promise<Payload> | null = null;

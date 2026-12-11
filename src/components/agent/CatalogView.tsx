@@ -3,14 +3,14 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CloseIcon, MinusIcon, PlusIcon, SearchIcon } from "@/components/icons";
-import type { AgentBootstrap, AgentProduct } from "@/lib/agentApp/types";
+import type { AgentBootstrap, AgentProduct, SaleUnit } from "@/lib/agentApp/types";
 import { eur, type CartLine } from "./store";
 
 type Props = {
   data: AgentBootstrap;
   cart: CartLine[];
   presentation: boolean;
-  onAdd: (productId: number, quantity: number) => void;
+  onAdd: (productId: number, quantity: number, unit?: SaleUnit) => void;
 };
 
 /** Brands → products, big touch targets; prices hidden in presentation mode. */
@@ -21,7 +21,7 @@ export function CatalogView({ data, cart, presentation, onAdd }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<AgentProduct | null>(null);
 
-  const inCart = (id: number) => cart.find((l) => l.productId === id)?.quantity ?? 0;
+  const inCart = (id: number) => cart.filter((l) => l.productId === id).reduce((n, l) => n + l.quantity, 0);
   const brandInfo = brand ? data.brands.find((b) => b.slug === brand) : null;
 
   const products = useMemo(() => {
@@ -108,6 +108,9 @@ export function CatalogView({ data, cart, presentation, onAdd }: Props) {
                 </span>
               )}
               <StockBadge product={p} />
+              {p.agentOnly && !presentation && (
+                <span className="absolute bottom-2 left-2 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-semibold text-paper">{t("agentOnly")}</span>
+              )}
             </div>
             <div className="p-4">
               <p className="text-[12px] font-semibold uppercase tracking-wider text-accent-deep">{p.brandName}</p>
@@ -165,11 +168,13 @@ function ProductSheet({
   presentation: boolean;
   inCart: number;
   onClose: () => void;
-  onAdd: (productId: number, quantity: number) => void;
+  onAdd: (productId: number, quantity: number, unit?: SaleUnit) => void;
 }) {
   const t = useTranslations("agentApp.catalog");
   const [image, setImage] = useState(0);
   const [qty, setQty] = useState(1);
+  // Cannulas, needles…: the agent chooses a whole box or single pieces.
+  const [unit, setUnit] = useState<SaleUnit>("box");
   const [added, setAdded] = useState(false);
   // "Kërko ofertë" products can be ordered too — the agent writes the agreed price in the order.
   const canOrder = true;
@@ -212,8 +217,28 @@ function ProductSheet({
               {product.sku && (<><dt className="text-ink-faint">{t("sku")}</dt><dd className="text-ink">{product.sku}</dd></>)}
             </dl>
             {!presentation && <Price product={product} quoteLabel={t("quote")} />}
-            <p className="mt-4 whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">{product.description}</p>
 
+            {canOrder && product.sellByPiece && (
+              <div className="mt-6 grid grid-cols-2 gap-2" role="radiogroup">
+                {(["box", "piece"] as const).map((u) => (
+                  <button
+                    key={u}
+                    role="radio"
+                    aria-checked={unit === u}
+                    onClick={() => setUnit(u)}
+                    className={`rounded-2xl border-2 px-4 py-3 text-left ${unit === u ? "border-accent bg-accent-pale" : "border-line"}`}
+                  >
+                    <span className="block text-[17px] font-semibold text-ink">{u === "box" ? t("byBox") : t("byPiece")}</span>
+                    <span className="block text-[13px] text-ink-soft">
+                      {u === "box"
+                        ? t("boxInfo", { count: product.piecesPerBox ?? 0 })
+                        : t("pieceInfo")}
+                      {!presentation && (u === "box" ? (!product.quoteOnly ? ` · ${eur(product.price)}` : "") : product.piecePrice !== null ? ` · ${eur(product.piecePrice)}` : "")}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
             {canOrder && (
               <div className="mt-6 flex items-center gap-3">
                 <div className="flex h-14 items-center rounded-2xl border border-line">
@@ -221,12 +246,12 @@ function ProductSheet({
                     <MinusIcon className="h-5 w-5" />
                   </button>
                   <span className="w-10 text-center text-[19px] font-semibold">{qty}</span>
-                  <button onClick={() => setQty((q) => Math.min(999, q + 1))} className="flex h-14 w-14 items-center justify-center" aria-label="+">
+                  <button onClick={() => setQty((q) => Math.min(9999, q + 1))} className="flex h-14 w-14 items-center justify-center" aria-label="+">
                     <PlusIcon className="h-5 w-5" />
                   </button>
                 </div>
                 <button
-                  onClick={() => { onAdd(product.id, qty); setAdded(true); setTimeout(() => setAdded(false), 1500); }}
+                  onClick={() => { onAdd(product.id, qty, product.sellByPiece ? unit : "box"); setAdded(true); setTimeout(() => setAdded(false), 1500); }}
                   className="h-14 flex-1 rounded-2xl bg-ink text-[17px] font-semibold text-paper active:bg-accent-deep"
                 >
                   {added ? `✓ ${t("added")}` : t("add")}
@@ -235,6 +260,7 @@ function ProductSheet({
             )}
             {product.quoteOnly && !presentation && <p className="mt-3 text-[14px] text-ink-faint">{t("quoteOrder")}</p>}
             {inCart > 0 && <p className="mt-3 text-[14px] font-medium text-accent-deep">{t("inCart", { count: inCart })}</p>}
+            <p className="mt-6 whitespace-pre-line text-[16px] leading-relaxed text-ink-soft">{product.description}</p>
           </div>
         </div>
       </div>

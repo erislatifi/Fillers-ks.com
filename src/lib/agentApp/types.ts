@@ -18,7 +18,16 @@ export type AgentProduct = {
   images: string[];
   bestSeller: boolean;
   newArrival: boolean;
+  /** Only in the agents' catalogue (not on the website). */
+  agentOnly: boolean;
+  /** Cannulas, needles…: can be sold as a box or as single pieces. */
+  sellByPiece: boolean;
+  piecesPerBox: number | null;
+  /** Price of one piece (set, or box price ÷ pieces). */
+  piecePrice: number | null;
 };
+
+export type SaleUnit = "box" | "piece";
 
 export type AgentBrand = {
   slug: string;
@@ -52,7 +61,7 @@ export type AgentOrderSummary = {
   total: number;
   customerId: number | null;
   clinicName: string;
-  items: { productId: number | null; name: string; quantity: number; price: number }[];
+  items: { productId: number | null; name: string; quantity: number; price: number; unit: SaleUnit }[];
 };
 
 export type AgentVisit = {
@@ -117,7 +126,7 @@ export type OrderOp = {
     customerClientId?: string;
     visitClientId?: string;
     /** price: what the agent sold it for to this clinic (optional; required for "Kërko ofertë" products). */
-    items: { productId: number; quantity: number; price?: number }[];
+    items: { productId: number; quantity: number; price?: number; unit?: SaleUnit }[];
     discountPercent: number;
     deliveryMethod: DeliveryMethod;
     paymentMethod: PaymentMethod;

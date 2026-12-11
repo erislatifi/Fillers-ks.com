@@ -2,10 +2,13 @@
 
 // Everything the tablet needs offline lives in localStorage under one key: the downloaded
 // catalogue (bootstrap), the queue of work not yet sent, and local edits (visits, clinics, cart).
-import type { AgentBootstrap, AgentClinic, AgentVisit, SyncOp, SyncResult } from "@/lib/agentApp/types";
+import type { AgentBootstrap, AgentClinic, AgentVisit, SaleUnit, SyncOp, SyncResult } from "@/lib/agentApp/types";
 
 /** price: set when the agent agreed another price with the clinic (or for "Kërko ofertë" products). */
-export type CartLine = { productId: number; quantity: number; price?: number };
+export type CartLine = { productId: number; quantity: number; price?: number; unit?: SaleUnit };
+
+/** A product can be in the order twice: once by the box, once by the piece. */
+export const lineKey = (l: { productId: number; unit?: SaleUnit }) => `${l.productId}:${l.unit ?? "box"}`;
 
 export type AgentState = {
   bootstrap: AgentBootstrap | null;

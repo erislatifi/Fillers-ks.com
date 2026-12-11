@@ -6,7 +6,7 @@ import { MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import type { DeliveryMethod, PaymentMethod } from "@/lib/checkout";
 import type { AgentBootstrap, AgentClinic } from "@/lib/agentApp/types";
 import { SignaturePad } from "./SignaturePad";
-import { clinicKey, eur, type CartLine } from "./store";
+import { clinicKey, eur, lineKey, type CartLine } from "./store";
 
 export type OrderDetails = {
   clinic: AgentClinic;
@@ -26,8 +26,8 @@ type Props = {
   /** Clinic of the visit in progress; otherwise the agent picks one. */
   visitClinic: AgentClinic | null;
   presentation: boolean;
-  onQuantity: (productId: number, quantity: number) => void;
-  onPrice: (productId: number, price: number | undefined) => void;
+  onQuantity: (key: string, quantity: number) => void;
+  onPrice: (key: string, price: number | undefined) => void;
   onClear: () => void;
   onSubmit: (details: OrderDetails) => void;
 };
@@ -51,15 +51,19 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
     .map((l) => ({ ...l, product: data.products.find((p) => p.id === l.productId) }))
     .filter((l): l is typeof l & { product: NonNullable<typeof l.product> } => Boolean(l.product))
     // The agreed price for this clinic, else the catalogue price ("Kërko ofertë" has none until set).
-    .map((l) => ({ ...l, unit: l.price ?? (l.product.quoteOnly ? null : l.product.price) }));
-  const subtotal = lines.reduce((s, l) => s + (l.unit ?? 0) * l.quantity, 0);
+    .map((l) => {
+      const byPiece = l.unit === "piece";
+      const list = byPiece ? l.product.piecePrice : l.product.quoteOnly ? null : l.product.price;
+      return { ...l, key: lineKey(l), byPiece, list, unitPrice: l.price ?? list };
+    });
+  const subtotal = lines.reduce((s, l) => s + (l.unitPrice ?? 0) * l.quantity, 0);
 
   // What this clinic paid for a product last time (from the order history), to reuse the same price.
-  const lastPrice = (productId: number): number | null => {
+  const lastPrice = (productId: number, byPiece: boolean): number | null => {
     if (!clinic?.id) return null;
     for (const o of data.orders) {
       if (o.customerId !== clinic.id) continue;
-      const item = o.items.find((i) => i.productId === productId);
+      const item = o.items.find((i) => i.productId === productId && (i.unit === "piece") === byPiece);
       if (item) return item.price;
     }
     return null;
@@ -74,7 +78,7 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
   function submit() {
     if (!clinic) return setError(t("clinic"));
     if (delivery === "courier" && (!clinic.city || !clinic.address)) return setError(t("needAddress"));
-    const missing = lines.find((l) => l.unit === null || (l.product.quoteOnly && !(l.unit > 0)));
+    const missing = lines.find((l) => l.unitPrice === null || (l.list === null && !(l.unitPrice > 0)));
     if (missing) return setError(t("needPrice", { name: missing.product.name }));
     setError(null);
     onSubmit({
@@ -93,7 +97,7 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
     <div className="grid gap-6 pb-6 lg:grid-cols-[1.3fr_1fr]">
       <div className="space-y-3">
         {lines.map((l) => (
-          <div key={l.productId} className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
+          <div key={l.key} className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-mist">
               {l.product.images[0] && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -102,19 +106,26 @@ export function CartView({ data, cart, clinics, visitClinic, presentation, onQua
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-semibold uppercase tracking-wider text-accent-deep">{l.product.brandName}</p>
-              <p className="truncate text-[16px] font-semibold text-ink">{l.product.name}</p>
+              <p className="truncate text-[16px] font-semibold text-ink">
+                {l.product.name}
+                {l.product.sellByPiece && (
+                  <span className={`ml-2 rounded-full px-2 py-0.5 text-[12px] font-semibold ${l.byPiece ? "bg-accent-pale text-accent-deep" : "bg-mist text-ink-soft"}`}>
+                    {l.byPiece ? t("unitPiece") : t("unitBox", { count: l.product.piecesPerBox ?? 0 })}
+                  </span>
+                )}
+              </p>
               <PriceEditor
                 line={l}
-                last={lastPrice(l.productId)}
-                onChange={(price) => onPrice(l.productId, price)}
+                last={lastPrice(l.productId, l.byPiece)}
+                onChange={(price) => onPrice(l.key, price)}
               />
             </div>
             <div className="flex h-12 items-center rounded-xl border border-line">
-              <button onClick={() => onQuantity(l.productId, l.quantity - 1)} className="flex h-12 w-12 items-center justify-center" aria-label="-"><MinusIcon className="h-5 w-5" /></button>
+              <button onClick={() => onQuantity(l.key, l.quantity - 1)} className="flex h-12 w-12 items-center justify-center" aria-label="-"><MinusIcon className="h-5 w-5" /></button>
               <span className="w-8 text-center text-[17px] font-semibold">{l.quantity}</span>
-              <button onClick={() => onQuantity(l.productId, l.quantity + 1)} className="flex h-12 w-12 items-center justify-center" aria-label="+"><PlusIcon className="h-5 w-5" /></button>
+              <button onClick={() => onQuantity(l.key, l.quantity + 1)} className="flex h-12 w-12 items-center justify-center" aria-label="+"><PlusIcon className="h-5 w-5" /></button>
             </div>
-            <button onClick={() => onQuantity(l.productId, 0)} className="flex h-12 w-12 items-center justify-center text-ink-faint" aria-label={t("remove")}>
+            <button onClick={() => onQuantity(l.key, 0)} className="flex h-12 w-12 items-center justify-center text-ink-faint" aria-label={t("remove")}>
               <TrashIcon className="h-5 w-5" />
             </button>
           </div>
@@ -204,15 +215,15 @@ function PriceEditor({
   last,
   onChange,
 }: {
-  line: { product: { price: number; quoteOnly: boolean }; quantity: number; unit: number | null; price?: number };
+  line: { list: number | null; quantity: number; unitPrice: number | null; price?: number };
   last: number | null;
   onChange: (price: number | undefined) => void;
 }) {
   const t = useTranslations("agentApp.cart");
-  const list = line.product.quoteOnly ? null : line.product.price;
+  const list = line.list;
   const [text, setText] = useState(line.price !== undefined ? String(line.price) : "");
   const changed = line.price !== undefined && line.price !== list;
-  const missing = line.unit === null;
+  const missing = line.unitPrice === null;
 
   function commit(value: string) {
     const n = Math.round(Number(value.replace(",", ".")) * 100) / 100;
@@ -244,7 +255,7 @@ function PriceEditor({
             />
           </span>
         </label>
-        <span>× {line.quantity} = <strong>{line.unit !== null ? eur(line.unit * line.quantity) : "—"}</strong></span>
+        <span>× {line.quantity} = <strong>{line.unitPrice !== null ? eur(line.unitPrice * line.quantity) : "—"}</strong></span>
       </div>
       {changed && list !== null && (
         <p className="mt-1 text-[12px] text-ink-faint">
@@ -253,7 +264,7 @@ function PriceEditor({
         </p>
       )}
       {missing && <p className="mt-1 text-[12px] font-medium text-accent-deep">{t("quotePrice")}</p>}
-      {last !== null && last !== line.unit && (
+      {last !== null && last !== line.unitPrice && (
         <button type="button" onClick={() => commit(String(last))} className="mt-1 rounded-full bg-mist px-3 py-1 text-[12px] font-medium text-ink">
           {t("lastPrice", { price: eur(last) })}
         </button>

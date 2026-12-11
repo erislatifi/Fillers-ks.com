@@ -417,7 +417,8 @@
       "clinics": "Clinics",
       "catalog": "Catalogue",
       "cart": "Order",
-      "sent": "Sent"
+      "sent": "Sent",
+      "panel": "Panel"
     },
     "status": {
       "online": "Online",
@@ -521,7 +522,12 @@
       "size": "Pack",
       "brands": "Brands",
       "origin": "Origin",
-      "quoteOrder": "No catalogue price — enter it in the order."
+      "quoteOrder": "No catalogue price — enter it in the order.",
+      "byBox": "Box",
+      "byPiece": "Piece",
+      "boxInfo": "Full box ({count} pcs)",
+      "pieceInfo": "Single pieces",
+      "agentOnly": "Agents only"
     },
     "cart": {
       "title": "Order",
@@ -557,7 +563,9 @@
       "resetPrice": "Reset",
       "quotePrice": "Enter the price agreed with the clinic.",
       "lastPrice": "Last time: {price} — use it",
-      "needPrice": "Enter the price for “{name}”."
+      "needPrice": "Enter the price for “{name}”.",
+      "unitBox": "Box · {count} pcs",
+      "unitPiece": "Piece"
     },
     "sent": {
       "title": "Orders from the tablet",
@@ -586,6 +594,67 @@
       "server-error": "Server error — will retry.",
       "login": "Sign in again.",
       "price": "A product has no valid price — check the order."
+    },
+    "panel": {
+      "title": "My panel",
+      "period": {
+        "month": "This month",
+        "3m": "3 months",
+        "year": "This year",
+        "all": "All"
+      },
+      "kpi": {
+        "sales": "Sales",
+        "orders": "Orders",
+        "avg": "Average",
+        "clinics": "Clinics"
+      },
+      "commission": {
+        "period": "Commission (period)",
+        "paid": "Paid in total",
+        "owed": "Still owed"
+      },
+      "months": "Last 6 months",
+      "top": {
+        "clinics": "Top clinics",
+        "products": "Top products",
+        "cities": "Cities"
+      },
+      "ordersCount": "{count} orders",
+      "none": "Nothing yet.",
+      "orders": {
+        "title": "All orders",
+        "search": "Search clinic, number or product…",
+        "empty": "No orders.",
+        "tablet": "tablet",
+        "website": "website",
+        "noItems": "No products saved."
+      },
+      "status": {
+        "all": "All",
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "ready": "Ready",
+        "fulfilled": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "loading": "Loading…",
+      "refresh": "Refresh",
+      "failed": "Could not load — try again.",
+      "offlineCached": "Offline — data from {time}.",
+      "offlineEmpty": "Offline — the panel opens when you are back online."
+    },
+    "pin": {
+      "title": "Enter your PIN",
+      "hint": "4 digits",
+      "setTitle": "Choose a 4-digit PIN",
+      "confirmTitle": "Enter the PIN again",
+      "setHint": "This PIN opens the app on this tablet.",
+      "mismatch": "PINs do not match — try again.",
+      "wrong": "Wrong PIN — {left} tries left.",
+      "tooMany": "Too many tries — sign in again with your password.",
+      "forgot": "Forgot PIN (sign in with password)",
+      "delete": "Delete"
     }
   },
   "seo": {
