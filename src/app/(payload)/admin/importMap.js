@@ -6,6 +6,8 @@ import { OrderAgentCell as OrderAgentCell_1864fe255d1b6002c73c2cf1b10f97e9 } fro
 import { OrderQuickBar as OrderQuickBar_1864fe255d1b6002c73c2cf1b10f97e9 } from '../../../components/admin/OrderListTools'
 import { MapLink as MapLink_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
 import { MapLinkCell as MapLinkCell_90a69178f2700727dad211b20bdde887 } from '../../../components/admin/MapLink'
+import { ContactReplyButtons as ContactReplyButtons_5a6f930a9abeb3c7e9c660a31809cf14 } from '../../../components/admin/ContactReplyButtons'
+import { ContactReplyCell as ContactReplyCell_5a6f930a9abeb3c7e9c660a31809cf14 } from '../../../components/admin/ContactReplyButtons'
 import { SeoChecklist as SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { ProductThumbCell as ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
 import { SeoCell as SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb } from '../../../components/admin/ProductAdmin'
@@ -64,6 +66,8 @@ export const importMap = {
   "./components/admin/OrderListTools#OrderQuickBar": OrderQuickBar_1864fe255d1b6002c73c2cf1b10f97e9,
   "./components/admin/MapLink#MapLink": MapLink_90a69178f2700727dad211b20bdde887,
   "./components/admin/MapLink#MapLinkCell": MapLinkCell_90a69178f2700727dad211b20bdde887,
+  "./components/admin/ContactReplyButtons#ContactReplyButtons": ContactReplyButtons_5a6f930a9abeb3c7e9c660a31809cf14,
+  "./components/admin/ContactReplyButtons#ContactReplyCell": ContactReplyCell_5a6f930a9abeb3c7e9c660a31809cf14,
   "./components/admin/ProductAdmin#SeoChecklist": SeoChecklist_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#ProductThumbCell": ProductThumbCell_a77f1a903c340ee1ff0ec458a7e57eeb,
   "./components/admin/ProductAdmin#SeoCell": SeoCell_a77f1a903c340ee1ff0ec458a7e57eeb,

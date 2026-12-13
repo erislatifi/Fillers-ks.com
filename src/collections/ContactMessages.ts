@@ -11,7 +11,7 @@ export const ContactMessages: CollectionConfig = {
     useAsTitle: 'name',
     group: 'Mesazhet',
     hidden: hiddenForNonManagers,
-    defaultColumns: ['name', 'clinicName', 'email', 'status', 'createdAt'],
+    defaultColumns: ['name', 'clinicName', 'phone', 'status', 'contactActions', 'createdAt'],
     description: 'Mesazhet nga forma e kontaktit në faqe. Ndrysho statusin kur t’i përgjigjesh.',
   },
   access: { read: isSales, create: isAdmin, update: isSales, delete: isAdmin },
@@ -44,6 +44,12 @@ export const ContactMessages: CollectionConfig = {
       ],
     },
     {
+      name: 'contactActions',
+      type: 'ui',
+      label: 'Kontakto',
+      admin: { components: { Field: './components/admin/ContactReplyButtons#ContactReplyButtons', Cell: './components/admin/ContactReplyButtons#ContactReplyCell' } },
+    },
+    {
       type: 'row',
       fields: [
         { name: 'name', type: 'text', required: true, label: 'Emri' },
@@ -60,8 +66,8 @@ export const ContactMessages: CollectionConfig = {
     { name: 'message', type: 'textarea', required: true, label: 'Mesazhi', admin: { rows: 8 } },
     {
       type: 'collapsible',
-      label: 'Përgjigju me email',
-      admin: { initCollapsed: false },
+      label: 'Përgjigju nga këtu (email i dërguar nga faqja) — opsionale',
+      admin: { initCollapsed: true },
       fields: [
         {
           name: 'replyText',
