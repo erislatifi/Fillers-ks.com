@@ -138,6 +138,26 @@ export async function emailContactMessage(msg: Pick<ContactMessage, "name" | "cl
   );
 }
 
+/** Staff reply to a contact message, sent from the admin. Unlike the others it reports failure, so the admin can show it. */
+export async function emailContactReply(input: { to: string; reply: string; original: string; name: string }): Promise<{ ok: boolean; error?: string }> {
+  const m = await mailer();
+  if (!m) return { ok: false, error: "Email-i nuk është vendosur: plotësoni Cilësimet e faqes → Email-i." };
+  if (!isRealEmail(input.to)) return { ok: false, error: "Ky mesazh s'ka email të vlefshëm." };
+  const quoted = input.original.split("\n").map((l) => `> ${l}`).join("\n");
+  try {
+    await m.transporter.sendMail({
+      from: m.from,
+      to: input.to,
+      subject: "Përgjigje nga Fillers Kosovo",
+      text: `Përshëndetje ${input.name},\n\n${input.reply}\n\nFillers Kosovo\n\n— Mesazhi juaj:\n${quoted}`,
+      replyTo: m.inbox ?? undefined,
+    });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: `Email-i s'u dërgua (${(err instanceof Error ? err.message : String(err)).slice(0, 160)})` };
+  }
+}
+
 /** "Kam harruar fjalëkalimin" for a clinic: the link to choose a new password (valid 1 hour). */
 export async function emailPasswordReset(to: string, url: string, locale: "sq" | "en") {
   const m = await mailer();

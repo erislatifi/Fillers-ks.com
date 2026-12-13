@@ -754,6 +754,12 @@ export interface ContactMessage {
   email: string;
   phone?: string | null;
   message: string;
+  /**
+   * Shkruani përgjigjen, vendosni tikun poshtë dhe shtypni Ruaj. Klienti e merr në email; kur ai t’ju përgjigjet, përgjigjja vjen te email-i i njoftimeve.
+   */
+  replyText?: string | null;
+  sendReply?: boolean | null;
+  repliedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1350,6 +1356,9 @@ export interface ContactMessagesSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   message?: T;
+  replyText?: T;
+  sendReply?: T;
+  repliedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -57,6 +57,15 @@ export async function notifyUser(payload: Payload, userId: number, msg: PushMess
   return deliver(payload, res.docs, msg);
 }
 
+export async function notifyNewMessage(payload: Payload, msg: { id: number; name: string; clinicName?: string | null; message: string }) {
+  return notifySales(payload, {
+    title: `Mesazh i ri · ${msg.clinicName || msg.name}`,
+    body: msg.message.length > 140 ? `${msg.message.slice(0, 140)}…` : msg.message,
+    url: `/admin/collections/contact-messages/${msg.id}`,
+    tag: `message-${msg.id}`,
+  });
+}
+
 const eur = (n: number | null | undefined) => `€${(n ?? 0).toFixed(2)}`;
 
 export async function notifyNewOrder(payload: Payload, order: Order) {
