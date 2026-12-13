@@ -61,7 +61,7 @@ export async function sendTestEmail(): Promise<{ ok: boolean; to?: string; error
 
 /** Clinics added on the tablet without an email get a placeholder address that must never be mailed. */
 const isRealEmail = (email: string | null | undefined) =>
-  !!email && /^[^s@]+@[^s@]+.[^s@]+$/.test(email) && !email.toLowerCase().endsWith(NO_EMAIL_DOMAIN);
+  !!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !email.toLowerCase().endsWith(NO_EMAIL_DOMAIN);
 
 /**
  * Who hears about a new order. Website orders: the notifications inbox + the clinic.
