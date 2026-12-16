@@ -7,11 +7,11 @@ import type { AppLocale } from "@/i18n/routing";
 const SHOWN: Where = { visible: { not_equals: false } };
 const RELS_SHOWN: Where[] = [{ "brand.visible": { not_equals: false } }, { "category.visible": { not_equals: false } }];
 /**
- * Products in the agents' tablet catalogue: everything visible, plus "Vetëm në katalogun e agjentëve"
- * even when "I dukshëm në faqe" is unticked (the office often unticks it to keep it off the website).
+ * Products in the agents' tablet catalogue: everything visible, plus every "Vetëm në katalogun e agjentëve"
+ * product even when it — or its brand / category — is hidden from the website (the office hides them there).
  */
 export const AGENT_VISIBLE: Where = {
-  and: [{ or: [SHOWN, { agentOnly: { equals: true } }] }, ...RELS_SHOWN],
+  or: [{ and: [SHOWN, ...RELS_SHOWN] }, { agentOnly: { equals: true } }],
 };
 /** Products on the website: visible ones, minus the agents-only catalogue. */
 export const VISIBLE: Where = {
@@ -24,7 +24,7 @@ type Visibility = { visible?: boolean | null; agentOnly?: boolean | null; brand?
 
 /** Same rule as AGENT_VISIBLE, for a product already loaded with depth ≥ 1 (tablet orders). */
 export function isAgentCatalogProduct(p: Visibility) {
-  return (p.visible !== false || p.agentOnly === true) && !hiddenRel(p.brand) && !hiddenRel(p.category);
+  return p.agentOnly === true || (p.visible !== false && !hiddenRel(p.brand) && !hiddenRel(p.category));
 }
 
 /** Same rule as VISIBLE (website), for a product already loaded with depth ≥ 1. */

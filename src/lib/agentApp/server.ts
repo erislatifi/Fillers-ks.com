@@ -56,8 +56,9 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
   const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString();
   const [settings, brands, categories, products, clinics, orders, visits] = await Promise.all([
     payload.findGlobal({ slug: "site-settings", depth: 0 }),
-    payload.find({ collection: "brands", where: { visible: { not_equals: false } }, limit: 300, depth: 1, locale: "sq", sort: "name" }),
-    payload.find({ collection: "categories", where: { visible: { not_equals: false } }, limit: 100, depth: 0, locale: "sq", sort: "_order" }),
+    // All of them; hidden ones are kept below only when an agents-only product uses them.
+    payload.find({ collection: "brands", limit: 300, depth: 1, locale: "sq", sort: "name" }),
+    payload.find({ collection: "categories", limit: 100, depth: 0, locale: "sq", sort: "_order" }),
     payload.find({ collection: "products", where: AGENT_VISIBLE, limit: 1000, depth: 1, locale: "sq", sort: "_order" }),
     // Every clinic, whoever registered it — a clinic is registered once and all agents use it.
     payload.find({ collection: "customers", limit: 3000, depth: 1, sort: "clinicName", select: { clinicName: true, fullName: true, phone: true, email: true, city: true, address: true, agent: true }, populate: { users: { fullName: true, email: true } } }),
@@ -71,6 +72,11 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
     }),
   ]);
   const choices = checkoutChoices(settings.checkoutOptions);
+  const tabletProducts = products.docs.filter((p: Product) => isAgentCatalogProduct(p));
+  const usedBrands = new Set(tabletProducts.map((p) => (typeof p.brand === "object" && p.brand ? p.brand.id : p.brand)));
+  const usedCategories = new Set(tabletProducts.map((p) => (typeof p.category === "object" && p.category ? p.category.id : p.category)));
+  const tabletBrands = brands.docs.filter((b) => b.visible !== false || usedBrands.has(b.id));
+  const tabletCategories = categories.docs.filter((c) => c.visible !== false || usedCategories.has(c.id));
   const rel = (v: unknown) => (v && typeof v === "object" && "id" in v ? Number((v as { id: unknown }).id) : typeof v === "number" ? v : null);
 
   return {
@@ -84,7 +90,7 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       deliveries: choices.deliveries,
       payments: Object.fromEntries((Object.keys(paymentsFor) as DeliveryMethod[]).map((d) => [d, choices.payments(d)])) as AgentBootstrap["checkout"]["payments"],
     },
-    brands: brands.docs.map((b) => ({
+    brands: tabletBrands.map((b) => ({
       slug: b.slug,
       name: b.name,
       logo: logoUrl(b.logo),
@@ -93,8 +99,8 @@ export async function buildBootstrap(payload: Payload, agent: User): Promise<Age
       origin: b.origin ?? "",
       type: b.type ?? "injectable",
     })),
-    categories: categories.docs.map((c) => ({ slug: c.slug, name: c.name })),
-    products: products.docs.filter((p: Product) => isAgentCatalogProduct(p)).map((p: Product) => ({
+    categories: tabletCategories.map((c) => ({ slug: c.slug, name: c.name })),
+    products: tabletProducts.map((p: Product) => ({
       id: p.id,
       slug: p.slug,
       name: p.name,
