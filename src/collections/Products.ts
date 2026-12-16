@@ -60,7 +60,7 @@ export const Products: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       label: 'I dukshëm në faqe',
-      admin: { position: 'sidebar', description: 'Hiqe tikun për ta fshehur pa e fshirë.' },
+      admin: { position: 'sidebar', description: 'Hiqe tikun për ta fshehur pa e fshirë. Produktet “Vetëm në katalogun e agjentëve” dalin te tableti edhe pa këtë tik.' },
     },
     {
       name: 'readiness',

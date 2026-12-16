@@ -5,25 +5,31 @@ import type { AppLocale } from "@/i18n/routing";
 // Anything unticked as "I dukshëm në faqe" in the admin never reaches the public site.
 // A product is also hidden when its brand or category is hidden.
 const SHOWN: Where = { visible: { not_equals: false } };
-/** Products in the agents' tablet catalogue: everything visible, including "Vetëm në katalogun e agjentëve". */
+const RELS_SHOWN: Where[] = [{ "brand.visible": { not_equals: false } }, { "category.visible": { not_equals: false } }];
+/**
+ * Products in the agents' tablet catalogue: everything visible, plus "Vetëm në katalogun e agjentëve"
+ * even when "I dukshëm në faqe" is unticked (the office often unticks it to keep it off the website).
+ */
 export const AGENT_VISIBLE: Where = {
-  and: [SHOWN, { "brand.visible": { not_equals: false } }, { "category.visible": { not_equals: false } }],
+  and: [{ or: [SHOWN, { agentOnly: { equals: true } }] }, ...RELS_SHOWN],
 };
 /** Products on the website: visible ones, minus the agents-only catalogue. */
 export const VISIBLE: Where = {
-  and: [...(AGENT_VISIBLE.and as Where[]), { agentOnly: { not_equals: true } }],
+  and: [SHOWN, ...RELS_SHOWN, { agentOnly: { not_equals: true } }],
 };
 
 const hiddenRel = (rel: unknown) => typeof rel === "object" && rel !== null && (rel as { visible?: boolean | null }).visible === false;
 
+type Visibility = { visible?: boolean | null; agentOnly?: boolean | null; brand?: unknown; category?: unknown };
+
 /** Same rule as AGENT_VISIBLE, for a product already loaded with depth ≥ 1 (tablet orders). */
-export function isAgentCatalogProduct(p: { visible?: boolean | null; brand?: unknown; category?: unknown }) {
-  return p.visible !== false && !hiddenRel(p.brand) && !hiddenRel(p.category);
+export function isAgentCatalogProduct(p: Visibility) {
+  return (p.visible !== false || p.agentOnly === true) && !hiddenRel(p.brand) && !hiddenRel(p.category);
 }
 
 /** Same rule as VISIBLE (website), for a product already loaded with depth ≥ 1. */
-export function isPublicProduct(p: { visible?: boolean | null; agentOnly?: boolean | null; brand?: unknown; category?: unknown }) {
-  return isAgentCatalogProduct(p) && p.agentOnly !== true;
+export function isPublicProduct(p: Visibility) {
+  return p.visible !== false && p.agentOnly !== true && !hiddenRel(p.brand) && !hiddenRel(p.category);
 }
 
 let payloadPromise: Promise<Payload> | null = null;

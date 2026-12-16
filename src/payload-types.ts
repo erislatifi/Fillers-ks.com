@@ -468,7 +468,7 @@ export interface Product {
   id: number;
   _order?: string | null;
   /**
-   * Hiqe tikun për ta fshehur pa e fshirë.
+   * Hiqe tikun për ta fshehur pa e fshirë. Produktet “Vetëm në katalogun e agjentëve” dalin te tableti edhe pa këtë tik.
    */
   visible?: boolean | null;
   /**
