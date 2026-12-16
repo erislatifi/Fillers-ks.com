@@ -36,6 +36,16 @@ export const Products: CollectionConfig = {
         }
         return data
       },
+      // A product that had no price and gets one leaves "Kërko ofertë" by itself — the office
+      // kept forgetting to untick "Vetëm me ofertë" and the price never showed on the website.
+      ({ data, originalDoc, operation }) => {
+        const hadPrice = typeof originalDoc?.price === 'number' && originalDoc.price > 0
+        const gotPrice = typeof data.price === 'number' && data.price > 0
+        if (operation === 'update' && !hadPrice && gotPrice && originalDoc?.quoteOnly === true && data.quoteOnly !== false) {
+          data.quoteOnly = false
+        }
+        return data
+      },
     ],
   },
   access: {
@@ -82,7 +92,7 @@ export const Products: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       label: 'Vetëm me ofertë (pa çmim publik)',
-      admin: { position: 'sidebar', description: 'Në vend të çmimit, klientët shohin “Kërko ofertë”.' },
+      admin: { position: 'sidebar', description: 'Në vend të çmimit, klientët shohin “Kërko ofertë”. Hiqet vetë kur një produkti pa çmim i vendoset çmimi.' },
     },
     {
       name: 'bestSeller',
